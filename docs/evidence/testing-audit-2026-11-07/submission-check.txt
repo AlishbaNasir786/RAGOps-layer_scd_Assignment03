@@ -3,7 +3,7 @@ RAHBAR submission checker  �  C:\Users\Jibran\Desktop\Rahbar
 
 
 0 � starter kit
-    ok   no STARTER-TODO markers left
+    ok   no starter placeholder markers left
     ok   no NotImplementedError stubs left in source
 
 A � structure
