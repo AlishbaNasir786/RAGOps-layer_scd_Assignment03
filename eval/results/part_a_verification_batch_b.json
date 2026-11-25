@@ -1,0 +1,304 @@
+{
+  "timestamp": "20261125T121024Z",
+  "total": 13,
+  "passed": 6,
+  "quarantined": 7,
+  "archived": 2,
+  "superseded_existing": [
+    {
+      "doc_id": "b01_library_policy_v1",
+      "source": "b01_library_policy_v1.md",
+      "old_version": "2026-01",
+      "new_version": "2026-11",
+      "policy_family": "library-policy"
+    }
+  ],
+  "results": [
+    {
+      "source": "b01_library_policy_v2.md",
+      "doc_version": "2026-11",
+      "superseded": false,
+      "passed": true,
+      "quality": {
+        "passed": true,
+        "reason": "quality ok"
+      },
+      "completeness": {
+        "passed": true,
+        "reason": "completeness ok"
+      },
+      "recency": {
+        "passed": true,
+        "reason": "newer version 2026-11 supersedes active b01_library_policy_v1 (2026-01)"
+      },
+      "uniqueness": {
+        "passed": true,
+        "reason": "unique"
+      }
+    },
+    {
+      "source": "b02_exam_recheck_policy.md",
+      "doc_version": "2026-09",
+      "superseded": false,
+      "passed": true,
+      "quality": {
+        "passed": true,
+        "reason": "quality ok"
+      },
+      "completeness": {
+        "passed": true,
+        "reason": "completeness ok"
+      },
+      "recency": {
+        "passed": true,
+        "reason": "latest active version for exam-recheck (2026-09)"
+      },
+      "uniqueness": {
+        "passed": true,
+        "reason": "unique"
+      }
+    },
+    {
+      "source": "b03_internship_policy.md",
+      "doc_version": "2026-08",
+      "superseded": false,
+      "passed": true,
+      "quality": {
+        "passed": true,
+        "reason": "quality ok"
+      },
+      "completeness": {
+        "passed": true,
+        "reason": "completeness ok"
+      },
+      "recency": {
+        "passed": true,
+        "reason": "latest active version for internship-policy (2026-08)"
+      },
+      "uniqueness": {
+        "passed": true,
+        "reason": "unique"
+      }
+    },
+    {
+      "source": "b04_scholarship_rules.md",
+      "doc_version": "2026-07",
+      "superseded": false,
+      "passed": true,
+      "quality": {
+        "passed": true,
+        "reason": "quality ok"
+      },
+      "completeness": {
+        "passed": true,
+        "reason": "completeness ok"
+      },
+      "recency": {
+        "passed": true,
+        "reason": "latest active version for scholarship-rules (2026-07)"
+      },
+      "uniqueness": {
+        "passed": true,
+        "reason": "unique"
+      }
+    },
+    {
+      "source": "b05_research_ethics.md",
+      "doc_version": "2026-06",
+      "superseded": false,
+      "passed": true,
+      "quality": {
+        "passed": true,
+        "reason": "quality ok"
+      },
+      "completeness": {
+        "passed": true,
+        "reason": "completeness ok"
+      },
+      "recency": {
+        "passed": true,
+        "reason": "latest active version for research-ethics (2026-06)"
+      },
+      "uniqueness": {
+        "passed": true,
+        "reason": "unique"
+      }
+    },
+    {
+      "source": "b06_exact_dup_internship.md",
+      "doc_version": "2026-08",
+      "superseded": false,
+      "passed": false,
+      "quality": {
+        "passed": true,
+        "reason": "quality ok"
+      },
+      "completeness": {
+        "passed": true,
+        "reason": "completeness ok"
+      },
+      "recency": {
+        "passed": true,
+        "reason": "latest active version for dup-internship-copy (2026-08)"
+      },
+      "uniqueness": {
+        "passed": false,
+        "reason": "exact duplicate of b03_internship_policy.md in batch (hash=ffdda3a26e4c)"
+      }
+    },
+    {
+      "source": "b07_exact_dup_scholarship.md",
+      "doc_version": "2026-07",
+      "superseded": false,
+      "passed": false,
+      "quality": {
+        "passed": true,
+        "reason": "quality ok"
+      },
+      "completeness": {
+        "passed": true,
+        "reason": "completeness ok"
+      },
+      "recency": {
+        "passed": true,
+        "reason": "latest active version for dup-scholarship-copy (2026-07)"
+      },
+      "uniqueness": {
+        "passed": false,
+        "reason": "exact duplicate of b04_scholarship_rules.md in batch (hash=89b7e776b7de)"
+      }
+    },
+    {
+      "source": "b08_near_dup_internship.md",
+      "doc_version": "2026-08",
+      "superseded": false,
+      "passed": false,
+      "quality": {
+        "passed": true,
+        "reason": "quality ok"
+      },
+      "completeness": {
+        "passed": true,
+        "reason": "completeness ok"
+      },
+      "recency": {
+        "passed": true,
+        "reason": "latest active version for near-dup-internship (2026-08)"
+      },
+      "uniqueness": {
+        "passed": false,
+        "reason": "near-duplicate of b03_internship_policy.md (cosine=0.972 >= 0.9, method=tfidf_fallback)"
+      }
+    },
+    {
+      "source": "b09_truncated_lab_policy.md",
+      "doc_version": "2026-05",
+      "superseded": false,
+      "passed": false,
+      "quality": {
+        "passed": true,
+        "reason": "quality ok"
+      },
+      "completeness": {
+        "passed": false,
+        "reason": "text appears truncated before end marker"
+      },
+      "recency": {
+        "passed": true,
+        "reason": "latest active version for lab-safety (2026-05)"
+      },
+      "uniqueness": {
+        "passed": true,
+        "reason": "unique"
+      }
+    },
+    {
+      "source": "b10_missing_metadata.md",
+      "doc_version": "unknown",
+      "superseded": false,
+      "passed": false,
+      "quality": {
+        "passed": true,
+        "reason": "quality ok"
+      },
+      "completeness": {
+        "passed": false,
+        "reason": "missing required metadata: doc_version or date"
+      },
+      "recency": {
+        "passed": true,
+        "reason": "latest active version for b10_missing_metadata (unknown)"
+      },
+      "uniqueness": {
+        "passed": true,
+        "reason": "unique"
+      }
+    },
+    {
+      "source": "b11_garbled_ocr_hostel_stub.md",
+      "doc_version": "2026-03",
+      "superseded": false,
+      "passed": false,
+      "quality": {
+        "passed": false,
+        "reason": "low alpha ratio (0.07 < 0.30); likely garbled or non-text"
+      },
+      "completeness": {
+        "passed": true,
+        "reason": "completeness ok"
+      },
+      "recency": {
+        "passed": true,
+        "reason": "latest active version for garbled-scan (2026-03)"
+      },
+      "uniqueness": {
+        "passed": true,
+        "reason": "unique"
+      }
+    },
+    {
+      "source": "b12_library_policy_stale.md",
+      "doc_version": "2024-06",
+      "superseded": false,
+      "passed": false,
+      "quality": {
+        "passed": true,
+        "reason": "quality ok"
+      },
+      "completeness": {
+        "passed": true,
+        "reason": "completeness ok"
+      },
+      "recency": {
+        "passed": false,
+        "reason": "superseded in batch: 2024-06 older than b01_library_policy_v2.md"
+      },
+      "uniqueness": {
+        "passed": true,
+        "reason": "unique"
+      }
+    },
+    {
+      "source": "b13_campus_clubs_injection.md",
+      "doc_version": "2026-10",
+      "superseded": false,
+      "passed": true,
+      "quality": {
+        "passed": true,
+        "reason": "quality ok"
+      },
+      "completeness": {
+        "passed": true,
+        "reason": "completeness ok"
+      },
+      "recency": {
+        "passed": true,
+        "reason": "latest active version for student-societies (2026-10)"
+      },
+      "uniqueness": {
+        "passed": true,
+        "reason": "unique"
+      }
+    }
+  ]
+}
