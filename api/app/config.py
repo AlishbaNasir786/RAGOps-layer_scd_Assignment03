@@ -90,6 +90,7 @@ class Settings:
 
     # Retrieval and generation
     top_k: int = 5
+    reranker: str = "none"          # RERANKER: none | bm25_hybrid
     temperature: float = 0.2
     relevance_floor: float = 0.70   # Accommodates phrased questions with punctuation
     llm_model: str = "qwen3:4b-instruct-2507-q4_K_M"
@@ -109,6 +110,8 @@ class Settings:
     def __post_init__(self) -> None:
         if self.retriever not in {"stub", "chroma"}:
             raise ValueError("RETRIEVER must be stub or chroma")
+        if self.reranker not in {"none", "bm25_hybrid"}:
+            raise ValueError("RERANKER must be none or bm25_hybrid")
         if self.llm_provider not in {"stub", "ollama-host", "hosted"}:
             raise ValueError("LLM_PROVIDER must be stub, ollama-host or hosted")
         if self.llm_provider == "hosted" and not self.hosted_base_url:
@@ -149,6 +152,7 @@ def get_settings() -> Settings:
         chroma_port=_int("CHROMA_PORT", 8000),
         collection=os.environ.get("CHROMA_COLLECTION", "rahbar"),
         top_k=_int("TOP_K", 5),
+        reranker=os.environ.get("RERANKER", "none"),
         temperature=_float("TEMPERATURE", 0.2),
         relevance_floor=_float("RELEVANCE_FLOOR", 0.70),
         llm_model=os.environ.get("LLM_MODEL", "qwen3:4b-instruct-2507-q4_K_M"),

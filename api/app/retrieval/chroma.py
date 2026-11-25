@@ -11,8 +11,10 @@ from typing import Any
 import httpx
 
 from ..config import Settings
+from ..routes import metrics
 from ..schemas import ActiveIndex, Passage
 from .index_state import IndexStateError, resolve_active
+from .rerank import rerank_passages
 
 log = logging.getLogger("rahbar.retrieval")
 
@@ -188,9 +190,16 @@ class ChromaRetriever:
                     text=expanded
                 passages.append(Passage(chunk_id=identifier,text=text,source=meta["source"],
                                         section=meta["section"],page=page,score=1-float(distance)))
-                if len(passages)==k:
+                if self.settings.reranker == "none" and len(passages) == k:
                     break
-            return passages[:k]
+            reordered, rerank_meta = rerank_passages(
+                question, passages, method=self.settings.reranker
+            )
+            metrics.field("filters_applied", where)
+            metrics.field("reranker", rerank_meta["reranker"])
+            metrics.field("rerank_ms", rerank_meta["rerank_ms"])
+            metrics.field("reranked_order", [p.chunk_id for p in reordered[:k]])
+            return reordered[:k]
         except IndexStateError:
             raise
         except Exception:

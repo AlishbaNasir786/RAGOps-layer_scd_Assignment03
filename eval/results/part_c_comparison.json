@@ -1,0 +1,81 @@
+{
+  "change_description": "Enable pure-Python BM25+dense hybrid reranker (`RERANKER=bm25_hybrid`)",
+  "baseline": {
+    "config": {
+      "mode": "offline",
+      "api_url": null,
+      "reranker": "none",
+      "top_k": 5,
+      "relevance_floor": 0.62,
+      "chunk_size": 250,
+      "embed_model": "nomic-embed-text"
+    },
+    "l1_separation_gap": 0.175514,
+    "clean_recall@3": 0.980769,
+    "clean_recall@5": 0.980769,
+    "clean_mrr": 0.961538,
+    "clean_ndcg@5": 0.953643,
+    "noisy_recall@5": 0.903846,
+    "noisy_mrr": 0.865385,
+    "noisy_ndcg@5": 0.862525,
+    "faithfulness": 1.0,
+    "abstention_correctness": 1.0,
+    "citation_validity": 1.0,
+    "latency_p50_ms": 4.868,
+    "latency_p95_ms": 7.862
+  },
+  "passing_candidate": {
+    "config": {
+      "mode": "offline",
+      "api_url": null,
+      "reranker": "bm25_hybrid",
+      "top_k": 5,
+      "relevance_floor": 0.62,
+      "chunk_size": 250,
+      "embed_model": "nomic-embed-text"
+    },
+    "l1_separation_gap": 0.175514,
+    "clean_recall@3": 0.980769,
+    "clean_recall@5": 1.0,
+    "clean_mrr": 0.942308,
+    "clean_ndcg@5": 0.950975,
+    "noisy_recall@5": 0.923077,
+    "noisy_mrr": 0.884615,
+    "noisy_ndcg@5": 0.885843,
+    "faithfulness": 1.0,
+    "abstention_correctness": 1.0,
+    "citation_validity": 1.0,
+    "latency_p50_ms": 6.226,
+    "latency_p95_ms": 10.766
+  },
+  "failing_candidate": {
+    "config": {
+      "mode": "offline",
+      "api_url": null,
+      "reranker": "none",
+      "top_k": 1,
+      "relevance_floor": 0.84,
+      "chunk_size": 250,
+      "embed_model": "nomic-embed-text"
+    },
+    "l1_separation_gap": 0.175514,
+    "clean_recall@3": 0.634615,
+    "clean_recall@5": 0.634615,
+    "clean_mrr": 0.653846,
+    "clean_ndcg@5": 0.638967,
+    "noisy_recall@5": 0.769231,
+    "noisy_mrr": 0.807692,
+    "noisy_ndcg@5": 0.777934,
+    "faithfulness": 1.0,
+    "abstention_correctness": 1.0,
+    "citation_validity": 1.0,
+    "latency_p50_ms": 5.321,
+    "latency_p95_ms": 12.773
+  },
+  "gates": {
+    "passing_candidate_exit": 0,
+    "failing_candidate_exit": 1,
+    "configmap_tightened_exit": 1
+  },
+  "release_decision": "RELEASE passing candidate (RERANKER=bm25_hybrid) and REJECT degraded top_k=1/floor=0.84"
+}

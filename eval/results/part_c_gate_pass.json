@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "decision": "RELEASE",
+  "failures": [],
+  "checks": [
+    {
+      "check": "recall@5",
+      "baseline": 0.980769,
+      "candidate": 1.0,
+      "rule": "drop <= 0.0200",
+      "passed": true,
+      "detail": "drop -0.0192 <= 0.0200"
+    },
+    {
+      "check": "faithfulness",
+      "baseline": 1.0,
+      "candidate": 1.0,
+      "rule": ">= 0.8500",
+      "passed": true,
+      "detail": "1.0000 >= 0.8500"
+    },
+    {
+      "check": "p95_latency_ms",
+      "baseline": 7.862,
+      "candidate": 10.766,
+      "rule": "<= 2500.0 ms",
+      "passed": true,
+      "detail": "10.77ms <= 2500.0ms"
+    },
+    {
+      "check": "abstention_correctness",
+      "baseline": 1.0,
+      "candidate": 1.0,
+      "rule": ">= 1.0000",
+      "passed": true,
+      "detail": "1.0000 >= 1.0000"
+    },
+    {
+      "check": "citation_validity",
+      "baseline": 1.0,
+      "candidate": 1.0,
+      "rule": ">= 0.9500",
+      "passed": true,
+      "detail": "1.0000 >= 0.9500"
+    }
+  ],
+  "thresholds": {
+    "max_recall5_drop": 0.02,
+    "min_faithfulness": 0.85,
+    "max_p95_latency_ms": 2500.0,
+    "min_abstention_correctness": 1.0,
+    "min_citation_validity": 0.95
+  },
+  "candidate_config": {
+    "mode": "offline",
+    "api_url": null,
+    "reranker": "bm25_hybrid",
+    "top_k": 5,
+    "relevance_floor": 0.62,
+    "chunk_size": 250,
+    "embed_model": "nomic-embed-text"
+  }
+}
