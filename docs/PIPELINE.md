@@ -203,3 +203,111 @@ Full Windows extraction/OCR/embedding/publication produced 813 chunks. Actual in
 The academic-warning user regression exposed a high-similarity chunk containing only its heading. The query path now retrieves a bounded 3 * top-k pool and expands title-only PDF hits from at most 32 records on the same immutable collection/source/page/version/superseded identity. It includes at most eight intact blocks and 1800 characters. The displayed score/citation identity belong to the original heading seed; added context is authentic indexed text with child-section labels, rather than a new similarity score. Top-k remains five, the .74 relevance floor is unchanged, and HTML logical pages are excluded from this physical-page expansion. Context/prompt cache namespace was versioned.
 
 This is dense retrieval with parent-page context, not a change to the frozen source corpus/chunking/embedding experiments. CPU generation now allows 120s per attempt with 360s outer budgets. The exact reported question returned a supported page-24 answer and a .250s cached repeat; the full real gate still reports recall@5 .933333/citation integrity 1/required abstentions 1. See [academic-warning evidence](evidence/app/academic-warning-fix/README.md) for the interrupted diagnostic run, measured recovery, final results and remaining answer-completeness limits.
+
+
+---
+
+## Document verification (A1)
+
+Implemented in `indexer/pipeline/verify.py` as `verify_batch(docs, settings, collection)`.
+Called by `run_pipeline()` before any embedding or Chroma writes.
+
+### Four-check pipeline
+
+```
+   ┌──────────────┐
+   │  Incoming    │
+   │  document    │
+   └──────┬───────┘
+          │
+          ▼
+   ┌──────────────┐    fail    ┌────────────┐
+   │  1. Quality  ├───────────►│ Quarantine │
+   └──────┬───────┘            └────────────┘
+          │ pass
+          ▼
+   ┌────────────────┐  fail   ┌────────────┐
+   │ 2. Completeness├─────────►│ Quarantine │
+   └──────┬─────────┘         └────────────┘
+          │ pass
+          ▼
+   ┌───────────────┐  stale  ┌────────────┐
+   │  3. Recency   ├─────────►│ Quarantine │
+   └──────┬────────┘  newer   └────────────┘
+          │  (supersede old → Archive)
+          ▼
+   ┌────────────────┐  dup   ┌────────────┐
+   │ 4. Uniqueness  ├────────►│ Quarantine │
+   └──────┬─────────┘        └────────────┘
+          │ unique
+          ▼
+   ┌──────────────┐
+   │   ACCEPTED   │──► incremental indexer
+   └──────────────┘
+```
+
+### Check thresholds
+
+| Check | Signal | Threshold |
+|---|---|---|
+| Quality | ASCII alpha / non-whitespace chars | ≥ 0.30 |
+| Completeness | `doc_version` present AND body ends with terminal marker | both required |
+| Recency | Incoming version > active version (lexicographic YYYY-MM) | strictly newer |
+| Uniqueness (exact) | SHA-256 hash match against accepted batch members | 0 matches |
+| Uniqueness (near) | TF-IDF cosine against accepted batch members | < 0.90 (configurable via `NEAR_DUP_THRESHOLD`) |
+
+### Corpus Batch B results (S23)
+
+13 documents; 6 passed; 7 quarantined; 2 archived.
+Full per-document results: `eval/results/part_a_verification_batch_b.json`.
+
+---
+
+## Incremental indexing (A2)
+
+Implemented in `indexer/pipeline/incremental.py`; orchestrated by `run_pipeline()` in
+`indexer/pipeline/run.py`.
+
+### Decision logic
+
+For each document that passes verification, `decide_action(doc, lake_state)` returns:
+
+| Action | Condition | Effect |
+|---|---|---|
+| `SKIP` | Same doc_id; same hash; same version | No Chroma upsert; existing chunks reused |
+| `REPLACE` | Same doc_id; hash or version changed | Delete old chunks; upsert new chunks |
+| `NEW` | doc_id absent from state | Upsert chunks |
+
+### State file schema (`DATA_LAKE_DIR/state.json`)
+
+```json
+{
+  "documents": {
+    "<doc_id>": {
+      "source": "filename.md",
+      "doc_version": "2026-11",
+      "content_hash": "<sha256>",
+      "superseded": false,
+      "indexed_at": "2026-11-25T12:10:24Z"
+    }
+  },
+  "last_run": "2026-11-25T12:10:25Z"
+}
+```
+
+`doc_id` is the filename stem (e.g. `b03_internship_policy`).
+
+### CLI flags
+
+| Flag | Behaviour |
+|---|---|
+| _(none)_ | Full incremental run: SKIP/NEW/REPLACE as decided |
+| `--dry-run` | Print decision table; no Chroma writes; no state update |
+| `--merge` | Re-index REPLACE docs only; leave SKIP/NEW unchanged |
+| `--rollback <doc_id>` | Restore most recent archived version from `ARCHIVE_DIR/` |
+
+### Incremental results (S23)
+
+No-op run on unchanged corpus: 0 embedded, 21 reused — `eval/results/part_a_incremental_unchanged.json`.  
+Rollback of library-policy to v1: v1 restored, v2 marked superseded — `eval/results/part_a_incremental_rollback.json`.  
+Orphan audit after deletion: 0 orphans — `eval/results/part_a_orphan_audit.json`.
