@@ -21,6 +21,21 @@ def get_client(settings: IndexerSettings) -> Any:
                                settings=ChromaSettings(anonymized_telemetry=False))
 
 
+def delete_by_source(source: str, collection: Any) -> int:
+    """Delete all chunks whose 'source' metadata field equals `source`.
+
+    Returns the count of deleted chunks.  Used by incremental REPLACE logic.
+    """
+    try:
+        result = collection.get(where={"source": source}, include=["metadatas"])
+        ids = result.get("ids", [])
+        if ids:
+            collection.delete(ids=ids)
+        return len(ids)
+    except Exception:
+        return 0
+
+
 def store(chunks: list[Chunk], vectors: list[list[float]], settings: IndexerSettings, *,
           client: Any = None, generation: str | None = None) -> int:
     """Validate a separate build, then replace one control metadata record.
