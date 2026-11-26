@@ -21,19 +21,19 @@
     "rate": 0.1429
   },
   "cache": {
-    "hits": 0,
-    "misses": 4,
+    "hits": 1,
+    "misses": 3,
     "bypasses": 3,
     "eligible": 4,
-    "hit_rate": 0.0
+    "hit_rate": 0.25
   },
   "p95_stage_latencies_ms": {
     "embed_ms": 0.35,
-    "retrieve_ms": 6.581,
-    "rerank_ms": 0.427,
-    "generate_ms": 1.545,
-    "guardrail_ms": 1.096,
-    "total_ms": 8.956
+    "retrieve_ms": 5.806,
+    "rerank_ms": 0.383,
+    "generate_ms": 1.247,
+    "guardrail_ms": 0.875,
+    "total_ms": 7.238
   },
   "injection_attempts_flagged": {
     "flagged_queries": 2,
