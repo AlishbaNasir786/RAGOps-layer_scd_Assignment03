@@ -47,6 +47,8 @@ spec:
         - name: corpus
           mountPath: /corpus
           readOnly: true
+        - name: datalake
+          mountPath: /datalake
         envFrom:
         - configMapRef:
             name: rahbar-config
@@ -64,6 +66,9 @@ spec:
       - name: snapshot
         configMap:
           name: snapshot-config
+      - name: datalake
+        persistentVolumeClaim:
+          claimName: datalake-data
       initContainers:
       - name: fetch-corpus
         image: rahbar-indexer:dev

@@ -1,0 +1,23 @@
+{
+  "timestamp": "20261125T121026Z",
+  "mode": "rollback",
+  "restored_source": "b01_library_policy_v1.md",
+  "restored_version": "2026-01",
+  "policy_family": "library-policy",
+  "demoted_sources": [
+    "b01_library_policy_v2.md"
+  ],
+  "restored_chunks": 3,
+  "v1_superseded_in_chroma": [
+    false,
+    false,
+    false
+  ],
+  "v2_superseded_in_chroma": [
+    true,
+    true,
+    true
+  ],
+  "lake_v1_superseded": false,
+  "lake_v2_superseded": true
+}

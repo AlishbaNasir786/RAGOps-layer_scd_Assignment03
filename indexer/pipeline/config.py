@@ -42,6 +42,12 @@ class IndexerSettings:
     chunk_size: int
     chunk_overlap: int
     ollama_url: str
+    # Part A: data-management directories
+    quarantine_dir: str     # QUARANTINE_DIR: failed docs go here with reason sidecar
+    archive_dir: str        # ARCHIVE_DIR: superseded older versions go here
+    reports_dir: str        # REPORTS_DIR: verification JSON reports
+    data_lake_dir: str      # DATA_LAKE_DIR: state.json lives here
+    near_dup_threshold: float  # NEAR_DUP_THRESHOLD: TF-IDF cosine threshold (0-1)
 
     def __post_init__(self) -> None:
         for name, value in (("EMBED_MODEL", self.embed_model),
@@ -60,6 +66,22 @@ class IndexerSettings:
                 or self.chunk_overlap >= self.chunk_size):
             raise ValueError("CHUNK_OVERLAP must satisfy 0 <= overlap < CHUNK_SIZE")
         _http_base_url(self.ollama_url)
+        for name, value in (("QUARANTINE_DIR", self.quarantine_dir),
+                             ("ARCHIVE_DIR", self.archive_dir),
+                             ("REPORTS_DIR", self.reports_dir),
+                             ("DATA_LAKE_DIR", self.data_lake_dir)):
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must be a nonempty path")
+        if (not isinstance(self.near_dup_threshold, (int, float))
+                or not 0.0 <= self.near_dup_threshold <= 1.0):
+            raise ValueError("NEAR_DUP_THRESHOLD must be a float in [0.0, 1.0]")
+
+
+def _float(name: str, default: float) -> float:
+    try:
+        return float(os.environ.get(name, default))
+    except ValueError:
+        raise ValueError(f"{name} must be a float") from None
 
 
 def get_settings() -> IndexerSettings:
@@ -72,4 +94,9 @@ def get_settings() -> IndexerSettings:
         chunk_size=_int("CHUNK_SIZE", 250),
         chunk_overlap=_int("CHUNK_OVERLAP", 30),
         ollama_url=os.environ.get("OLLAMA_URL", "http://host.minikube.internal:11434"),
+        quarantine_dir=os.environ.get("QUARANTINE_DIR", "/datalake/quarantine"),
+        archive_dir=os.environ.get("ARCHIVE_DIR", "/datalake/archive"),
+        reports_dir=os.environ.get("REPORTS_DIR", "/datalake/reports"),
+        data_lake_dir=os.environ.get("DATA_LAKE_DIR", "/datalake/lake"),
+        near_dup_threshold=_float("NEAR_DUP_THRESHOLD", 0.90),
     )

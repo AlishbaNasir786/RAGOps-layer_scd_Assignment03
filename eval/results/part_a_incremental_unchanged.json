@@ -1,0 +1,12 @@
+{
+  "timestamp": "20261125T121025Z",
+  "mode": "incremental_noop",
+  "embedded_chunks": 0,
+  "reused_chunks": 21,
+  "deleted_chunks": 0,
+  "orphan_chunks": 0,
+  "skipped_docs": 7,
+  "replaced_docs": 0,
+  "new_docs": 0,
+  "deleted_docs": []
+}

@@ -11,6 +11,7 @@ resources:
 - chroma-statefulset.yaml
 - redis.yaml
 - corpus-pvc.yaml
+- datalake-pvc.yaml
 - indexer-job.yaml
 - reindex-cronjob.yaml
 - services.yaml

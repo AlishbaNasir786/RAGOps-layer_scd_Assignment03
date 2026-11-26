@@ -1,0 +1,52 @@
+{
+  "batch_b_ingestion": {
+    "timestamp": "20261125T121024Z",
+    "mode": "incremental_update",
+    "embedded_chunks": 18,
+    "reused_chunks": 3,
+    "deleted_chunks": 0,
+    "orphan_chunks": 0,
+    "total_stored": 21,
+    "skipped_docs": 1,
+    "replaced_docs": 0,
+    "new_docs": 6,
+    "deleted_docs": [],
+    "per_doc_chunk_counts": {
+      "b05_research_ethics": 3,
+      "b04_scholarship_rules": 3,
+      "b13_campus_clubs_injection": 3,
+      "b02_exam_recheck_policy": 3,
+      "b03_internship_policy": 3,
+      "b01_library_policy_v2": 3
+    },
+    "extract_failures": []
+  },
+  "before_delete_counts": {
+    "b02_exam_recheck_policy": 3,
+    "b03_internship_policy": 3
+  },
+  "after_delete_counts": {
+    "b02_exam_recheck_policy": 3,
+    "b03_internship_policy": 0
+  },
+  "deleted_doc_zero_orphans": true,
+  "prune_report": {
+    "timestamp": "20261125T121027Z",
+    "mode": "incremental_update",
+    "embedded_chunks": 0,
+    "reused_chunks": 3,
+    "deleted_chunks": 3,
+    "orphan_chunks": 0,
+    "total_stored": 3,
+    "skipped_docs": 1,
+    "replaced_docs": 0,
+    "new_docs": 0,
+    "deleted_docs": [
+      "b03_internship_policy.md"
+    ],
+    "per_doc_chunk_counts": {
+      "b02_exam_recheck_policy": 3
+    },
+    "extract_failures": []
+  }
+}

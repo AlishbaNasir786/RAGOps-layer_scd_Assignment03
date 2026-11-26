@@ -55,3 +55,76 @@ P04 real Ingress evaluation after Linux reindexing and the security updates pass
 
 
 P05 remote follow-through: actual fixture regression CI failed (recall@5=0), the corrected same PR passed (recall@5/citation validity/required abstentions=1), and PR #1 merged with required CI enforced. Golden questions and baseline hashes are identical across the red, corrected and merged commits. GitHub Actions published the three exact tested images as 47fdad99c57f5bddf437bcf318fe1eaee22e1763; registry digests and original hosted artifacts are retained in P05. See SUBMISSION.md for the final release outcome and remaining rubric exceptions. This supplements, rather than rewrites, the earlier local experiment reports.
+
+
+---
+
+## S23 — RAGOps Part A engineering notes
+
+### Near-duplicate threshold calibration (0.90)
+
+The TF-IDF cosine threshold for near-duplicate detection was set at **0.90** after manual
+inspection of Corpus Batch B.  `b08_near_dup_internship.md` (a deliberately near-duplicate
+of `b03_internship_policy.md`) scored **0.972** cosine similarity.  Clean documents from
+different policy domains scored below 0.60.  The gap between the highest "legitimate"
+similarity and the lowest "duplicate" similarity was wide enough that any threshold in
+[0.85, 0.95] would correctly classify all 13 Batch B documents.  We chose 0.90 as the
+midpoint; it is overridable via `NEAR_DUP_THRESHOLD` env var without code changes.
+
+The TF-IDF fallback was chosen over embedding-based cosine because:
+1. No live Ollama service is available in offline CI.
+2. TF-IDF operates in O(n) space and < 2 s on corpora up to ~10 000 documents.
+3. For near-duplicate detection (high lexical overlap), TF-IDF is as reliable as embedding
+   cosine; semantic paraphrases with low lexical overlap would score low on TF-IDF but
+   this is acceptable — they are genuinely distinct documents.
+
+### Data-lake PVC sizing
+
+`k8s/base/datalake-pvc.yaml` provisions **1 Gi** `ReadWriteOnce`.  Breakdown of projected
+usage for a 60-document corpus:
+
+| Content | Estimated size |
+|---|---|
+| `state.json` | < 50 KB |
+| Quarantine copies (worst case all 60 docs quarantined) | ~12 MB (avg 200 KB/doc) |
+| Archive copies (one archive per replaced doc) | ~6 MB |
+| Verification reports (JSON, one per batch run) | ~200 KB |
+| **Total** | **~20 MB** |
+
+1 Gi provides ~50× headroom.  Resize to 5 Gi if the corpus exceeds 500 documents.
+
+### Rollback operator procedure
+
+```bash
+# 1. Identify the doc_id to roll back (use state.json or the verification report)
+kubectl exec -n rahbar jobs/rahbar-indexer -- cat /datalake/state/state.json
+
+# 2. Trigger rollback
+kubectl create job --from=cronjob/rahbar-reindex rollback-$(date +%s) \
+  --dry-run=client -o yaml \
+  | sed 's/python -m pipeline.run/python -m pipeline.run --rollback b01_library_policy_v1/' \
+  | kubectl apply -f -
+
+# 3. Verify
+kubectl logs job/rollback-... | grep "rollback"
+```
+
+The rollback writes a new ingestion report to `REPORTS_DIR/` and updates `state.json`.
+The Chroma collection is updated atomically within the writer lock.
+
+### `ReadWriteOnce` PVC constraint
+
+The `datalake` PVC uses `ReadWriteOnce`, which means only one node can mount it at a time.
+In the current single-node Minikube/kind cluster this is not a limitation.  In a
+multi-node cluster, ensure the indexer Job's `nodeName` or `nodeAffinity` matches the PVC
+attachment node, or switch to a `ReadWriteMany` storage class (NFS, EFS, Longhorn RWX).
+
+### Alpha-ratio quality threshold
+
+The quality check measures the ratio of ASCII alphabetic characters to total
+non-whitespace characters.  `b11_garbled_ocr_hostel_stub.md` scored **0.07** (7% alpha);
+the 0.30 threshold was set low enough to pass any real policy document (which typically
+score > 0.60) while rejecting obvious OCR noise.  Documents that are legitimately mostly
+numeric (financial tables, grade tables) can score below 0.30 and would be incorrectly
+quarantined; a per-document-type override should be added if such documents are added to
+the corpus.

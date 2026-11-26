@@ -26,3 +26,8 @@ data:
   TEMPERATURE: '0.2'  # 0.2: low temperature for stable grounded structured outputs; avoids hallucination drift
   LLM_TIMEOUT_SECONDS: '180'
   LOG_LEVEL: INFO
+  QUARANTINE_DIR: /datalake/quarantine
+  ARCHIVE_DIR: /datalake/archive
+  REPORTS_DIR: /datalake/reports
+  DATA_LAKE_DIR: /datalake/lake
+  NEAR_DUP_THRESHOLD: '0.90'
