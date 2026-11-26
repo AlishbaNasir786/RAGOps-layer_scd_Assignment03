@@ -12,8 +12,8 @@
 | Level 3 faithfulness | 1.0000 | 1.0000 | 1.0000 |
 | Level 3 abstention | 1.0000 | 1.0000 | 1.0000 |
 | Level 3 citation validity | 1.0000 | 1.0000 | 1.0000 |
-| Level 3 latency p50 (ms) | 4.87 | 6.23 | 5.32 |
-| Level 3 latency p95 (ms) | 7.86 | 10.77 | 12.77 |
+| Level 3 latency p50 (ms) | 4.87 | 5.42 | 6.90 |
+| Level 3 latency p95 (ms) | 7.86 | 7.52 | 8.62 |
 
 - Passing candidate gate exit code: `0`
 - Failing candidate gate exit code: `1`

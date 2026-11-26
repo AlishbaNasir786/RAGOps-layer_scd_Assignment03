@@ -22,10 +22,10 @@
     {
       "check": "p95_latency_ms",
       "baseline": 7.862,
-      "candidate": 10.766,
+      "candidate": 7.521,
       "rule": "<= 2500.0 ms",
       "passed": true,
-      "detail": "10.77ms <= 2500.0ms"
+      "detail": "7.52ms <= 2500.0ms"
     },
     {
       "check": "abstention_correctness",

@@ -2,7 +2,7 @@
   "passed": false,
   "decision": "REJECT",
   "failures": [
-    "p95 latency 10.77ms exceeds ceiling 1.0ms"
+    "p95 latency 7.52ms exceeds ceiling 1.0ms"
   ],
   "checks": [
     {
@@ -24,10 +24,10 @@
     {
       "check": "p95_latency_ms",
       "baseline": 7.862,
-      "candidate": 10.766,
+      "candidate": 7.521,
       "rule": "<= 1.0 ms",
       "passed": false,
-      "detail": "p95 latency 10.77ms exceeds ceiling 1.0ms"
+      "detail": "p95 latency 7.52ms exceeds ceiling 1.0ms"
     },
     {
       "check": "abstention_correctness",

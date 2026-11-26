@@ -18,13 +18,31 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import yaml
+try:
+    import yaml
+except ImportError:  # pragma: no cover - slim runtime containers without PyYAML
+    yaml = None  # type: ignore[assignment]
 
 HERE = Path(__file__).resolve().parent
 
 
+def _parse_simple_yaml(raw_text: str) -> dict[str, Any]:
+    parsed: dict[str, Any] = {}
+    for line in raw_text.splitlines():
+        clean = line.split("#", 1)[0].strip()
+        if not clean or ":" not in clean:
+            continue
+        k, v = clean.split(":", 1)
+        parsed[k.strip()] = v.strip().strip("\"'")
+    return parsed
+
+
 def load_thresholds(path: Path) -> dict[str, float]:
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    raw_text = path.read_text(encoding="utf-8") if path.exists() else ""
+    if yaml is not None and raw_text:
+        data = yaml.safe_load(raw_text) or {}
+    else:
+        data = _parse_simple_yaml(raw_text)
     env_map = {
         "max_recall5_drop": "MAX_RECALL5_DROP",
         "min_faithfulness": "MIN_FAITHFULNESS",
