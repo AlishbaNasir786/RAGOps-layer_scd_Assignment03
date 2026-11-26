@@ -11,6 +11,7 @@ This directory contains all Kubernetes manifests for Assignments 02 & 03 under n
 | `overlays/prod/` | SHA-tagged registry release overlay | F1 |
 | `overlays/ci/` | Fixture CI overlay with suspended CronJob & stub generation | F1 |
 | `eval-job.yaml` | Standalone evaluation + ConfigMap-gated release gate Job (`rahbar-eval`) | F2 |
+| `candidate-indexer-job.yaml` | Populate isolated `rahbar_candidate` Chroma collection before `api-candidate` starts | F3 |
 | `candidate-deployment.yaml` | Part C candidate `Deployment/api-candidate` + `Service/api-candidate` (`CHROMA_COLLECTION=rahbar_candidate`, `RERANKER=bm25_hybrid`) | F3 |
 | `secret-placeholder.yaml` | Secret shape template (`LLM_API_KEY`); never apply over real Secret | Security |
 
@@ -78,8 +79,10 @@ kubectl -n rahbar get all,pvc,configmap,cronjob,job
 
 ## Controlled Candidate Release & Rollback (F3)
 
-1. Deploy the candidate service with its own collection name (`rahbar_candidate`) and `RERANKER=bm25_hybrid`:
+1. Populate the isolated `rahbar_candidate` Chroma collection and deploy `api-candidate` with `RERANKER=bm25_hybrid`:
    ```bash
+   kubectl apply -f k8s/candidate-indexer-job.yaml
+   kubectl -n rahbar wait --for=condition=complete job/indexer-candidate --timeout=1800s
    kubectl apply -f k8s/candidate-deployment.yaml
    kubectl -n rahbar rollout status deployment/api-candidate --timeout=300s
    ```
