@@ -187,6 +187,20 @@ The real evaluator uses eval/golden.yaml and eval/baseline.json. The kind fixtur
 
 The shipped real native baseline is recall@3/@5 **.933333**, citation integrity **1.0**, required abstentions **1.0**. Ordinary recall is .875, other answerable categories 1.0. Five original expect-string misses remain recorded, including a conservative scan refusal, a verification fallback and an incomplete historical heading; later runs can differ. Perfect citation syntax is not perfect answer correctness. Fixture scores are all 1. See [pipeline measurements](docs/PIPELINE.md), [failure analysis](docs/FAILURE-ANALYSIS.md) and actual result files for limitations.
 
+## Assignment 03 — RAGOps Commands (Parts A–F)
+
+Exact offline and cluster commands for each RAGOps part (see also [k8s/README.md](k8s/README.md) and [docs/RAGOPS-REPORT.md](docs/RAGOPS-REPORT.md)):
+
+| Part | Exact Command(s) | Primary Output(s) |
+|---|---|---|
+| **A** (Verify & Incremental Update + Batch B) | `python scripts/run_part_a.py` | `eval/results/part_a_*.json` |
+| **B** (3-Level Offline Evaluation Suite) | `python eval/ragops_eval.py` | `eval/results/eval_*.json`, `eval/results/latest_eval.json` |
+| **C** (Hybrid Reranker Experiment & ConfigMap Gate) | `python scripts/run_part_c.py` and `python eval/gate.py --candidate eval/results/part_c_candidate_pass.json --baseline eval/results/part_b_baseline.json` | `eval/results/part_c_*.json`, `part_c_comparison.md` |
+| **D** (Per-Query JSONL Tracing, Replay & Window Summary) | `python scripts/run_part_d.py`, `python scripts/trace_tool.py trace-d-003 --file traces/traces.jsonl`, `python scripts/trace_summary.py --window 60m --file traces/traces.jsonl` | `traces/traces.jsonl`, `eval/results/part_d_*` |
+| **E** (Query Coverage, Batch B Data Drift & Gap Closure) | `python scripts/run_part_e.py` and `python scripts/check_coverage.py --golden eval/golden.jsonl --queries eval/live_queries.jsonl` | `eval/results/part_e_*.json`, `part_e_summary.md` |
+| **F** (Kubernetes Deploy, Eval Job, Candidate Release & Rollback) | `python scripts/deploy.py apply --overlay dev --tag dev --context rahbar`, `kubectl apply -f k8s/candidate-deployment.yaml`, `kubectl apply -f k8s/eval-job.yaml`, `kubectl -n rahbar rollout undo deployment/api` | `k8s/README.md`, cluster PVCs (`eval-results`, `datalake-data`) & stdout/volume `/traces` |
+
+
 CI runs on PRs to dev/main and pushes to dev. It gates Ruff/mypy/workflow syntax, tests with >=60% coverage, strict Kustomize/kubeconform, builds without publishing, Trivy fixable HIGH/CRITICAL scans and actual kind/Ingress fixture evaluation. Local coverage.py results are API 90.12%, indexer 90.26%; all three fixed images passed the scan gate. CD on main depends on the complete verifier, promotes the same scanned image artifacts to **docker.io/jibran3134/rahbar-{api,indexer,ui}:<40-character-Git-SHA>**, then pulls those exact published images into an ephemeral cluster for rollout/Ingress/eval checks. It never deploys :latest.
 
 Configure GitHub Actions secrets DOCKERHUB_USERNAME=jibran3134 and DOCKERHUB_TOKEN using a Docker Hub access token. Never paste the token into chat or commit it. The assignment requires PRs, passing CI and one approval. Jibran explicitly requested zero required approvals; current protection therefore enforces PRs and seven GitHub-Actions-bound checks for administrators too, with approval count zero. The assignment's one-approval criterion remains unmet by that choice. Development now follows topic branches (fix/, feat/, docs/ or chore/) -> PR into dev -> PR into main, using merge commits and passing automated checks at both stages; no teammate approval is required. See [AGENTS.md](AGENTS.md). The regression/fix PR and successful registry/CD links are recorded only after actual completion. Required submission links: [repository](https://github.com/Jibran3134/Rahbar), successful CD run, and three Docker Hub image pages showing SHA tags. Do not substitute local evidence for those links.
