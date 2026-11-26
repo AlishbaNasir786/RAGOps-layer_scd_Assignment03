@@ -58,6 +58,15 @@ def cosine(a: list[float], b: list[float]) -> float:
 
 
 def cache_exclusion(response: AskResponse) -> str | None:
+    """Return a reason string if the response must never be cached, else None.
+
+    Rules (never_cache conditions):
+    - Abstentions (answered_from_context=False) are never cached: a future query
+      with more context must get a fresh answer, not a stale abstention.
+    - Low-confidence answers are never cached: they may improve after re-index.
+    - Responses with no retrieved evidence are never cached (no grounding proof).
+    - Responses that fail grounding validation are never cached (citation mismatch).
+    """
     if not response.answered_from_context:
         return "not_grounded"
     if response.confidence=="low":
@@ -116,7 +125,10 @@ class SemanticCache:
 def answer_cached(question: str,retriever: Any,provider: LLMProvider,settings: Settings,
                   cache: SemanticCache,*,follow_up: bool=False) -> tuple[AskResponse,str]:
     from .answer import answer_question
-    if follow_up:
+    # never_cache rule: follow-up questions bypass the cache because the prior-turn
+    # context changes the semantics of an identical question string.
+    is_followup=follow_up
+    if is_followup:
         metrics.field("cache_reason","conversation_context")
         return answer_question(question,retriever,provider,settings),"BYPASS"
     started=time.perf_counter()
