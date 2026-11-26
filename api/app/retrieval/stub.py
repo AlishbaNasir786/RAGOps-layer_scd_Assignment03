@@ -6,6 +6,7 @@ Switch to RETRIEVER=chroma in the ConfigMap once your index exists.
 
 from __future__ import annotations
 
+from ..routes import metrics
 from ..schemas import Passage
 
 _PASSAGES = [
@@ -43,4 +44,13 @@ class StubRetriever:
     name = "stub"
 
     def retrieve(self, question: str, k: int) -> list[Passage]:
-        return [p.model_copy() for p in _PASSAGES[:k]]
+        selected = [p.model_copy() for p in _PASSAGES[:k]]
+        metrics.field("collection_name", "stub")
+        metrics.field("collection_version", "stub-v1")
+        metrics.field("embedding_model", "stub")
+        metrics.field("embedding_version", "stub-v1")
+        metrics.field("filters_applied", {"superseded": False})
+        metrics.field("reranker", "none")
+        metrics.field("rerank_ms", 0.0)
+        metrics.field("reranked_order", [p.chunk_id for p in selected])
+        return selected

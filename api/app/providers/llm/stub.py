@@ -6,8 +6,10 @@ real model. It is deterministic: the same input always gives the same output.
 
 from __future__ import annotations
 
+import json
 import re
 
+from ...routes import metrics
 from ...schemas import Answer, Citation, Passage
 
 
@@ -15,6 +17,19 @@ class StubProvider:
     name = "stub"
 
     def generate(self, question: str, passages: list[Passage], *, feedback: str | None = None) -> Answer:
+        evidence = [
+            {
+                "number": i,
+                "source": p.source,
+                "section": p.section,
+                "page": p.page,
+                "text": p.text,
+            }
+            for i, p in enumerate(passages, 1)
+        ]
+        user_payload = json.dumps({"evidence": evidence, "question": question}, ensure_ascii=False)
+        metrics.field("model", "stub")
+        metrics.field("full_prompt", {"system": "StubProvider deterministic extractor", "user": user_payload})
         if not passages:
             return Answer(
                 reasoning="stub: nothing was retrieved",

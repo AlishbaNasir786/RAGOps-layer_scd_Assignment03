@@ -128,13 +128,23 @@ def answer_cached(question: str,retriever: Any,provider: LLMProvider,settings: S
     metrics.CACHE_LOOKUPS.inc()
     cached=cache.get(key,question,vector)
     if cached:
-        metrics.field("cache_reason","matched")
+        metrics.field("cache_reason", "matched")
+        metrics.field("collection_name", active.collection)
+        metrics.field("collection_version", active.generation)
+        metrics.field("embedding_model", active.embed_model)
+        metrics.field("embedding_version", f"{active.embed_model}@dim{active.dimension}")
+        metrics.field("model", "stub" if settings.llm_provider == "stub" else settings.llm_model)
+        metrics.append_guardrail({
+            "guardrail": "cache_integrity",
+            "action": "hit_verified",
+            "threshold": settings.cache_threshold,
+        })
         metrics.CACHE_HITS.inc()
         metrics.RETRIEVAL.observe(preparation)
-        metrics.field("retrieval_ms",round(preparation*1000,2))
-        metrics.field("generation_ms",0)
-        metrics.field("abstained",False)
-        return cached.model_copy(update={"request_id":request_id_var.get(),"session_id":None}),"HIT"
+        metrics.field("retrieval_ms", round(preparation * 1000, 2))
+        metrics.field("generation_ms", 0)
+        metrics.field("abstained", False)
+        return cached.model_copy(update={"request_id": request_id_var.get(), "session_id": None}), "HIT"
     frozen=SimpleNamespace(name=retriever.name,retrieve=lambda q,k:retriever.retrieve_prepared(q,k,prepared))
     result=answer_question(question,frozen,provider,settings)
     cache.put(key,question,vector,result)

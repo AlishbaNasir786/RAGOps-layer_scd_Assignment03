@@ -105,6 +105,7 @@ class Settings:
     session_ttl_seconds: int = 1800
     llm_timeout_seconds: float = 180.0
 
+    traces_dir: str = ""             # Optional TRACES_DIR (e.g. /traces PVC in k8s)
     log_level: str = "INFO"
 
     def __post_init__(self) -> None:
@@ -165,5 +166,6 @@ def get_settings() -> Settings:
         cache_max_entries=_int("CACHE_MAX_ENTRIES", 256),
         session_ttl_seconds=_int("SESSION_TTL_SECONDS", 1800),
         llm_timeout_seconds=_float("LLM_TIMEOUT_SECONDS", 180.0),
+        traces_dir=os.environ.get("TRACES_DIR", "").strip(),
         log_level=os.environ.get("LOG_LEVEL", "INFO").upper(),
     )

@@ -1,0 +1,42 @@
+{
+  "window": "60m",
+  "anchor": "latest",
+  "total_queries": 7,
+  "top1_similarity_distribution": {
+    "min": 0.844,
+    "p50": 0.9508,
+    "mean": 0.936,
+    "p95": 1.0,
+    "max": 1.0,
+    "buckets": {
+      "<0.50": 0,
+      "0.50-0.69": 0,
+      "0.70-0.84": 1,
+      "0.85-0.94": 2,
+      "0.95-1.00": 4
+    }
+  },
+  "abstention": {
+    "count": 1,
+    "rate": 0.1429
+  },
+  "cache": {
+    "hits": 0,
+    "misses": 4,
+    "bypasses": 3,
+    "eligible": 4,
+    "hit_rate": 0.0
+  },
+  "p95_stage_latencies_ms": {
+    "embed_ms": 0.35,
+    "retrieve_ms": 6.581,
+    "rerank_ms": 0.427,
+    "generate_ms": 1.545,
+    "guardrail_ms": 1.096,
+    "total_ms": 8.956
+  },
+  "injection_attempts_flagged": {
+    "flagged_queries": 2,
+    "total_blocks_removed": 4
+  }
+}
