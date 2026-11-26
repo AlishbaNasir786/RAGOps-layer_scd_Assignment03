@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rahbar-gate-config
+  namespace: rahbar
+data:
+  # Assignment 03 Part C2 / F2 ConfigMap-driven release gate thresholds.
+  # Editing these keys changes `kubectl apply -f k8s/eval-job.yaml` outcome
+  # without rebuilding any container image.
+  MAX_RECALL5_DROP: '0.02'
+  MIN_FAITHFULNESS: '0.85'
+  MAX_P95_LATENCY_MS: '2500.0'
+  MIN_ABSTENTION_CORRECTNESS: '1.0'
+  MIN_CITATION_VALIDITY: '0.95'
+  TARGET_API_URL: http://api:8000
+  BASELINE_RECALL5: '0.933333'
+  BASELINE_ABSTENTION: '1.0'
+  BASELINE_FAITHFULNESS: '1.0'
+  BASELINE_CITATION_VALIDITY: '1.0'
+  BASELINE_P95_LATENCY_MS: '250.0'

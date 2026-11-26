@@ -31,3 +31,5 @@ data:
   REPORTS_DIR: /datalake/reports
   DATA_LAKE_DIR: /datalake/lake
   NEAR_DUP_THRESHOLD: '0.90'
+  RERANKER: bm25_hybrid  # Part C: BM25 hybrid reranker for improved recall (ADR 0006)
+  TRACES_DIR: /traces    # Part D: per-query JSONL trace output directory (mount as emptyDir or PVC)

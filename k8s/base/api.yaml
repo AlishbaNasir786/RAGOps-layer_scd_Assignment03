@@ -52,6 +52,8 @@ spec:
         volumeMounts:
         - name: tmp
           mountPath: /tmp
+        - name: traces
+          mountPath: /traces
         ports:
         - name: http
           containerPort: 8000
@@ -93,3 +95,6 @@ spec:
       - name: tmp
         emptyDir:
           sizeLimit: 256Mi
+      - name: traces
+        emptyDir:
+          sizeLimit: 1Gi  # Part D: per-query JSONL trace files; rotate externally or replace with PVC for persistence

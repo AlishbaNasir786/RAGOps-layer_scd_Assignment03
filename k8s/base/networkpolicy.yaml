@@ -80,6 +80,10 @@ spec:
         matchLabels:
           app.kubernetes.io/name: ui
           app.kubernetes.io/part-of: rahbar
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: eval
+          app.kubernetes.io/part-of: rahbar
     ports:
     - protocol: TCP
       port: 8000
@@ -101,6 +105,10 @@ spec:
     - podSelector:
         matchLabels:
           app.kubernetes.io/name: api
+          app.kubernetes.io/part-of: rahbar
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: api-candidate
           app.kubernetes.io/part-of: rahbar
     - podSelector:
         matchLabels:
@@ -127,6 +135,10 @@ spec:
     - podSelector:
         matchLabels:
           app.kubernetes.io/name: api
+          app.kubernetes.io/part-of: rahbar
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: api-candidate
           app.kubernetes.io/part-of: rahbar
     ports:
     - protocol: TCP
@@ -241,3 +253,99 @@ spec:
     ports:
     - protocol: TCP
       port: 443
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-candidate-ingress
+  namespace: rahbar
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: api-candidate
+      app.kubernetes.io/part-of: rahbar
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: eval
+          app.kubernetes.io/part-of: rahbar
+    ports:
+    - protocol: TCP
+      port: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-candidate-egress
+  namespace: rahbar
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: api-candidate
+      app.kubernetes.io/part-of: rahbar
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: chroma
+          app.kubernetes.io/part-of: rahbar
+    ports:
+    - protocol: TCP
+      port: 8000
+  - to:
+    - ipBlock:
+        cidr: 192.168.65.254/32
+    ports:
+    - protocol: TCP
+      port: 11434
+  - to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: redis
+          app.kubernetes.io/part-of: rahbar
+    ports:
+    - protocol: TCP
+      port: 6379
+  - to:
+    - ipBlock:
+        cidr: 0.0.0.0/0
+        except:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+        - 127.0.0.0/8
+        - 169.254.0.0/16
+    ports:
+    - protocol: TCP
+      port: 443
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-eval-egress
+  namespace: rahbar
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: eval
+      app.kubernetes.io/part-of: rahbar
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: api
+          app.kubernetes.io/part-of: rahbar
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: api-candidate
+          app.kubernetes.io/part-of: rahbar
+    ports:
+    - protocol: TCP
+      port: 8000
