@@ -5,14 +5,17 @@ from __future__ import annotations
 import logging
 import math
 import re
+import time
 from pathlib import Path
 from typing import Any
 
 import httpx
 
 from ..config import Settings
+from ..routes import metrics
 from ..schemas import ActiveIndex, Passage
 from .index_state import IndexStateError, resolve_active
+from .rerank import rerank_passages
 
 log = logging.getLogger("rahbar.retrieval")
 
@@ -131,6 +134,7 @@ class ChromaRetriever:
                                                        "actual_model":active.embed_model})
             raise IndexStateError("Configured embedding model conflicts with active index")
         connection = self.http_client or httpx.Client()
+        embed_started = time.perf_counter()
         try:
             response = connection.post(self.settings.ollama_url.rstrip("/") + "/api/embed",
                 json={"model":self.settings.embed_model,"input":["search_query: " + question],
@@ -140,6 +144,7 @@ class ChromaRetriever:
         finally:
             if self.http_client is None:
                 connection.close()
+        embed_ms = (time.perf_counter() - embed_started) * 1000.0
         if (not isinstance(vectors,list) or len(vectors)!=1 or not isinstance(vectors[0],list)
                 or len(vectors[0])!=active.dimension
                 or any(type(v) not in (int,float) or not math.isfinite(v) for v in vectors[0])
@@ -147,6 +152,11 @@ class ChromaRetriever:
             observed=len(vectors[0]) if isinstance(vectors,list) and vectors and isinstance(vectors[0],list) else None
             log.error("embedding vector conflict",extra={"expected_dimension":active.dimension,"actual_dimension":observed})
             raise IndexStateError("Query vector is invalid or dimension conflicts with active index")
+        metrics.field("embed_ms", round(embed_ms, 3))
+        metrics.field("embedding_model", active.embed_model)
+        metrics.field("embedding_version", f"{active.embed_model}@dim{active.dimension}")
+        metrics.field("collection_name", active.collection)
+        metrics.field("collection_version", active.generation)
         return active,collection,vectors[0]
 
     def retrieve_prepared(self, question: str, k: int,
@@ -158,12 +168,14 @@ class ChromaRetriever:
             where = version_filter(question)
             # Fetch a bounded candidate pool so title-only chunks do not crowd
             # actual policy clauses out of the requested top-k evidence.
+            ret_started = time.perf_counter()
             rows = collection.query(query_embeddings=[vector],n_results=min(k*3,collection.count()),
                                     where=where,include=["documents","metadatas","distances"])
             columns = [rows[key][0] for key in ("ids","documents","metadatas","distances")]
             if len({len(col) for col in columns}) != 1:
                 raise IndexStateError("Retrieved result columns disagree")
             passages = []
+            doc_versions: dict[str, str] = {}
             for identifier,text,meta,distance in zip(*columns,strict=True):
                 if (not isinstance(meta,dict)
                         or any(not isinstance(meta.get(key),str) or not meta[key].strip()
@@ -186,11 +198,39 @@ class ChromaRetriever:
                     if not expanded:
                         continue
                     text=expanded
+                doc_versions[identifier] = str(meta["doc_version"])
                 passages.append(Passage(chunk_id=identifier,text=text,source=meta["source"],
                                         section=meta["section"],page=page,score=1-float(distance)))
-                if len(passages)==k:
+                if self.settings.reranker == "none" and len(passages) == k:
                     break
-            return passages[:k]
+            retrieve_ms = (time.perf_counter() - ret_started) * 1000.0
+            reordered, rerank_meta = rerank_passages(
+                question, passages, method=self.settings.reranker
+            )
+            final_passages = reordered[:k]
+            metrics.RERANKING.observe(float(rerank_meta["rerank_ms"]) / 1000.0)
+            metrics.field("retrieve_ms", round(retrieve_ms, 3))
+            metrics.field("filters_applied", where)
+            metrics.field("reranker", rerank_meta["reranker"])
+            metrics.field("rerank_ms", rerank_meta["rerank_ms"])
+            metrics.field("reranked_order", [p.chunk_id for p in final_passages])
+            metrics.field(
+                "retrieved_chunks",
+                [
+                    {
+                        "chunk_id": p.chunk_id,
+                        "doc_id": Path(p.source).stem,
+                        "source": p.source,
+                        "doc_version": doc_versions.get(p.chunk_id),
+                        "section": p.section,
+                        "page": p.page,
+                        "score": round(float(p.score), 6),
+                        "text": p.text,
+                    }
+                    for p in final_passages
+                ],
+            )
+            return final_passages
         except IndexStateError:
             raise
         except Exception:

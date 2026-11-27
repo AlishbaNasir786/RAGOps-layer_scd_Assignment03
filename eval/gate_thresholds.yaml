@@ -1,0 +1,18 @@
+# Release Gate Thresholds (Assignment 03 Part C2 / Paper 4.2.5-4.2.6)
+# Environment variables (ConfigMap `rahbar-gate-config` in k8s/base/gate-configmap.yaml)
+# override these values at runtime without rebuilding container images.
+
+# Maximum permitted drop in recall@5 vs baseline (0.02 = at most 2 percentage points)
+max_recall5_drop: 0.02
+
+# Minimum faithfulness (claim/numeric grounding support) verified against human-calibrated judge (0.85 >= 90% agreement)
+min_faithfulness: 0.85
+
+# Maximum acceptable p95 end-to-end latency in milliseconds (observed offline baseline ~8 ms; cluster CPU LLM sets e.g. 120000 via ConfigMap)
+max_p95_latency_ms: 2500.0
+
+# Minimum abstention correctness on unanswerable questions (never lower than baseline)
+min_abstention_correctness: 1.0
+
+# Minimum citation triple validity against retrieved context
+min_citation_validity: 0.95

@@ -21,12 +21,14 @@ def test_success_abstention_fallback_metrics_and_safe_logs(monkeypatch,caplog):
         app.state.provider=Bad()
         client.post("/api/ask",json={"question":"What is the rule?"})
         text=client.get("/metrics").text
-    for metric in ["rahbar_retrieval_seconds","rahbar_generation_seconds","rahbar_cache_outcomes_total",
-                   "rahbar_abstentions_total","rahbar_fallbacks_total","rahbar_tokens_total"]:
+    for metric in ["rahbar_retrieval_seconds","rahbar_reranking_seconds","rahbar_generation_seconds",
+                   "rahbar_top1_similarity","rahbar_stage_seconds","rahbar_cache_outcomes_total",
+                   "rahbar_abstentions_total","rahbar_fallbacks_total","rahbar_injection_flagged_total",
+                   "rahbar_tokens_total"]:
         assert metric in text
     assert 'kind="estimated"' in text
     from app.routes import metrics
-    for collector in [metrics.CACHE_OUTCOMES,metrics.TOKENS]:
+    for collector in [metrics.CACHE_OUTCOMES,metrics.TOKENS,metrics.STAGE_LATENCY]:
         assert not ({"request_id","session_id","chunk_id"}&set(collector._labelnames))
     # Logger handlers are configured for stdout; inspect the formatter contract directly.
     record=logging.LogRecord("rahbar.query",logging.INFO,"",1,"query outcome",(),None)

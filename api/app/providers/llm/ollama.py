@@ -70,12 +70,14 @@ class OllamaProvider:
         if feedback:
             instructions += "\nPrevious attempt failed validation: " + feedback[:200]
         schema=Answer.model_json_schema()
+        user_payload = json.dumps({"evidence": evidence, "question": question}, ensure_ascii=False)
+        metrics.field("model", self.settings.llm_model)
+        metrics.field("full_prompt", {"system": instructions, "user": user_payload})
         body = {"model": self.settings.llm_model, "stream": False, "think": False,
                 "format": schema,
                 "options": {"temperature": self.settings.temperature, "num_predict": 512,"num_ctx":4096},
                 "messages": [{"role": "system", "content": instructions},
-                             {"role": "user", "content": json.dumps(
-                                 {"evidence": evidence, "question": question}, ensure_ascii=False)}]}
+                             {"role": "user", "content": user_payload}]}
         connection = self.client or httpx.Client()
         try:
             response = connection.post(self.settings.ollama_url.rstrip("/") + "/api/chat",

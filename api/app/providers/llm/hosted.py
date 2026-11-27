@@ -85,16 +85,14 @@ class HostedProvider:
         if feedback:
             instructions += "\nPrevious attempt failed validation: " + feedback[:200]
 
+        user_payload = json.dumps({"evidence": evidence, "question": question}, ensure_ascii=False)
+        metrics.field("model", self.settings.llm_model)
+        metrics.field("full_prompt", {"system": instructions, "user": user_payload})
         body = {
             "model": self.settings.llm_model,
             "messages": [
                 {"role": "system", "content": instructions},
-                {
-                    "role": "user",
-                    "content": json.dumps(
-                        {"evidence": evidence, "question": question}, ensure_ascii=False
-                    ),
-                },
+                {"role": "user", "content": user_payload},
             ],
             "max_tokens": 1024,
             "temperature": self.settings.temperature,

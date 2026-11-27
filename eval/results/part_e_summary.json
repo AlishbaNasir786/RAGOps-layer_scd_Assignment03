@@ -1,0 +1,94 @@
+{
+  "part": "E",
+  "e1_live_queries": {
+    "total": 42,
+    "in_domain": 28,
+    "uncovered_seed": 14
+  },
+  "e2_coverage_before": {
+    "covered": 28,
+    "total": 42,
+    "share": 0.6667,
+    "exit_code": 1,
+    "uncovered_topics": {
+      "campus_parking": 4,
+      "degree_clearance_alumni": 4,
+      "health_clinic_insurance": 4,
+      "makeup_exam_appeals": 2
+    }
+  },
+  "e3_data_drift": {
+    "pre_batch_b": {
+      "l1_separation_gap": 0.175514,
+      "recall@3": 0.326923,
+      "recall@5": 0.346154,
+      "mrr": 0.307692,
+      "ndcg@5": 0.315445,
+      "faithfulness": 1.0,
+      "abstention_correctness": 1.0,
+      "citation_validity": 1.0,
+      "latency_p50_ms": 2.688,
+      "latency_p95_ms": 4.795
+    },
+    "post_batch_b": {
+      "l1_separation_gap": 0.175514,
+      "recall@3": 0.980769,
+      "recall@5": 1.0,
+      "mrr": 0.942308,
+      "ndcg@5": 0.950975,
+      "faithfulness": 1.0,
+      "abstention_correctness": 1.0,
+      "citation_validity": 1.0,
+      "latency_p50_ms": 4.859,
+      "latency_p95_ms": 6.42
+    },
+    "delta": {
+      "l1_separation_gap": 0.0,
+      "recall@3": 0.653846,
+      "recall@5": 0.653846,
+      "mrr": 0.634616,
+      "ndcg@5": 0.63553,
+      "faithfulness": 0.0,
+      "abstention_correctness": 0.0,
+      "citation_validity": 0.0,
+      "latency_p50_ms": 2.171,
+      "latency_p95_ms": 1.625
+    },
+    "batch_a_only_subset": {
+      "question_ids": [
+        "g01",
+        "g02",
+        "g03",
+        "g04",
+        "g05",
+        "g06",
+        "g07",
+        "g26"
+      ],
+      "pre_batch_b": {
+        "recall@5": 1.0,
+        "mrr": 0.9375,
+        "faithfulness": 1.0
+      },
+      "post_batch_b": {
+        "recall@5": 1.0,
+        "mrr": 0.9375,
+        "faithfulness": 1.0
+      }
+    },
+    "explanation": "Ingesting Corpus Batch B added 6 verified policy documents (while Part A quarantined 7 defective files and archived 2 superseded library editions). Across the 32-question golden suite, overall recall@5 rose from 0.3462 to 1.0000 (+0.6538) as the 18 Batch B golden questions gained grounded source coverage; on the pre-existing Batch A subset alone, recall@5 held steady at 1.0000 because new Batch B chunks slightly expanded the retrieval candidate pool without breaking abstention or citation validity (1.0000)."
+  },
+  "e4_coverage_after": {
+    "golden_size": 42,
+    "added_questions": 10,
+    "covered": 38,
+    "total": 42,
+    "share": 0.9048,
+    "exit_code": 0,
+    "uncovered_topics": {
+      "campus_parking": 1,
+      "degree_clearance_alumni": 2,
+      "health_clinic_insurance": 1
+    }
+  }
+}

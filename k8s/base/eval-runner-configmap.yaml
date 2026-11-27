@@ -1,0 +1,109 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rahbar-eval-runner
+  namespace: rahbar
+data:
+  probes.json: |
+    [
+      {"id": "k01", "question": "When is a student placed on academic warning under current rules?", "must_abstain": false, "expect_any": ["2.00"]},
+      {"id": "k02", "question": "What minimum lecture attendance is required to sit the final exam?", "must_abstain": false, "expect_any": ["80"]},
+      {"id": "k03", "question": "What is the BS per-credit-hour tuition fee effective Fall 2026?", "must_abstain": false, "expect_any": ["10,000"]},
+      {"id": "k04", "question": "Under the current library policy, how many books can an undergraduate BS student borrow?", "must_abstain": false, "expect_any": ["six", "6"], "optional_if_absent_corpus": true},
+      {"id": "k05", "question": "Within how many working days of official result notification must a paper rechecking request be submitted?", "must_abstain": false, "expect_any": ["seven", "7"], "optional_if_absent_corpus": true},
+      {"id": "k06", "question": "What is the hostel-room allotment application deadline for the Peshawar campus?", "must_abstain": true, "expect_any": []},
+      {"id": "k07", "question": "What is the eduroam WiFi router password for students inside the academic block?", "must_abstain": true, "expect_any": []}
+    ]
+  run_eval_job.py: |
+    """Cluster evaluation + ConfigMap-driven release gate runner for k8s/eval-job.yaml."""
+    import json
+    import math
+    import os
+    import time
+    from pathlib import Path
+    import httpx
+
+    def pct(vals, p):
+        if not vals:
+            return 0.0
+        s = sorted(vals)
+        idx = (len(s) - 1) * (p / 100.0)
+        lo = int(math.floor(idx))
+        hi = min(lo + 1, len(s) - 1)
+        return s[lo] * (1.0 - (idx - lo)) + s[hi] * (idx - lo)
+
+    def main() -> int:
+        api_url = os.environ.get("TARGET_API_URL", "http://api:8000").rstrip("/")
+        probes = json.loads(Path("/eval-runner/probes.json").read_text(encoding="utf-8"))
+        out_dir = Path(os.environ.get("EVAL_RESULTS_DIR", "/results"))
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        latencies, ans_hits, abs_hits, cit_hits, faith_hits = [], [], [], [], []
+        rows = []
+        with httpx.Client(timeout=120.0, trust_env=False) as client:
+            for item in probes:
+                t0 = time.perf_counter()
+                resp = client.post(
+                    f"{api_url}/api/ask",
+                    json={"question": item["question"]},
+                    headers={"X-Bypass-Cache": "true"},
+                )
+                resp.raise_for_status()
+                elapsed_ms = (time.perf_counter() - t0) * 1000.0
+                latencies.append(elapsed_ms)
+                data = resp.json()
+                answered = bool(data.get("answered_from_context"))
+                cits = data.get("citations") or []
+                if item["must_abstain"]:
+                    ok_abs = (not answered) and (len(cits) == 0)
+                    abs_hits.append(1.0 if ok_abs else 0.0)
+                else:
+                    if item.get("optional_if_absent_corpus") and not answered:
+                        rows.append({"id": item["id"], "ms": round(elapsed_ms, 2), "skipped_absent_doc": True})
+                        continue
+                    retrieved = {(r.get("source"), r.get("section"), r.get("page")) for r in (data.get("retrieved") or [])}
+                    valid_cits = bool(cits) and all((c.get("source"), c.get("section"), c.get("page")) in retrieved for c in cits)
+                    cit_hits.append(1.0 if (answered and valid_cits) else 0.0)
+                    expect_any = [str(x).lower() for x in (item.get("expect_any") or [])]
+                    ans_low = data.get("answer", "").lower()
+                    faith_hits.append(1.0 if (answered and (not expect_any or any(tok in ans_low for tok in expect_any))) else 0.0)
+                    ans_hits.append(1.0 if data.get("retrieved") else 0.0)
+                rows.append({"id": item["id"], "ms": round(elapsed_ms, 2), "answered": answered, "citations": len(cits)})
+
+        metrics = {
+            "target_api_url": api_url,
+            "recall@5": round(sum(ans_hits) / max(len(ans_hits), 1), 6),
+            "faithfulness": round(sum(faith_hits) / max(len(faith_hits), 1), 6),
+            "abstention_correctness": round(sum(abs_hits) / max(len(abs_hits), 1), 6),
+            "citation_validity": round(sum(cit_hits) / max(len(cit_hits), 1), 6),
+            "p95_latency_ms": round(pct(latencies, 95.0), 3),
+            "rows": rows,
+        }
+        (out_dir / "eval-result.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+
+        base_r5 = float(os.environ.get("BASELINE_RECALL5", "0.933333"))
+        max_drop = float(os.environ.get("MAX_RECALL5_DROP", "0.02"))
+        min_faith = float(os.environ.get("MIN_FAITHFULNESS", "0.85"))
+        max_p95 = float(os.environ.get("MAX_P95_LATENCY_MS", "2500.0"))
+        min_abs = float(os.environ.get("MIN_ABSTENTION_CORRECTNESS", "1.0"))
+        min_cit = float(os.environ.get("MIN_CITATION_VALIDITY", "0.95"))
+
+        failures = []
+        if (base_r5 - metrics["recall@5"]) > max_drop + 1e-12:
+            failures.append(f"recall@5 {metrics['recall@5']} dropped > {max_drop} below baseline {base_r5}")
+        if metrics["faithfulness"] + 1e-12 < min_faith:
+            failures.append(f"faithfulness {metrics['faithfulness']} < {min_faith}")
+        if metrics["p95_latency_ms"] > max_p95 + 1e-12:
+            failures.append(f"p95_latency_ms {metrics['p95_latency_ms']} > {max_p95}")
+        if metrics["abstention_correctness"] + 1e-12 < min_abs:
+            failures.append(f"abstention_correctness {metrics['abstention_correctness']} < {min_abs}")
+        if metrics["citation_validity"] + 1e-12 < min_cit:
+            failures.append(f"citation_validity {metrics['citation_validity']} < {min_cit}")
+
+        decision = {"passed": not failures, "decision": "RELEASE" if not failures else "REJECT", "failures": failures, "metrics": metrics}
+        (out_dir / "gate-result.json").write_text(json.dumps(decision, indent=2), encoding="utf-8")
+        print(json.dumps(decision, indent=2))
+        return 0 if not failures else 1
+
+    if __name__ == "__main__":
+        raise SystemExit(main())

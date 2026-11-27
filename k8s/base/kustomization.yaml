@@ -6,6 +6,9 @@ resources:
 - serviceaccounts.yaml
 - configmap.yaml
 - snapshot-config.yaml
+- gate-configmap.yaml
+- eval-runner-configmap.yaml
+- eval-results-pvc.yaml
 - api.yaml
 - ui.yaml
 - chroma-statefulset.yaml

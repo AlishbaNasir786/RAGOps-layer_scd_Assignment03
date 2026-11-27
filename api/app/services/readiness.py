@@ -18,7 +18,7 @@ def check_dependencies(state: Any) -> dict[str,bool]:
     global _pending
     if state.settings.retriever=="stub":
         return {"stub":True}
-    checks={"chroma":False,"model":False,"dimension":False,"redis":False}
+    checks={"chroma":False,"chroma_non_empty":False,"model":False,"dimension":False,"redis":False}
     with _lock:
         if _pending is None or _pending.done():
             _pending=_executor.submit(lambda:resolve_active(state.retriever.get_client(),state.settings.collection))
@@ -26,6 +26,16 @@ def check_dependencies(state: Any) -> dict[str,bool]:
     try:
         active,_=future.result(timeout=2)
         checks["chroma"]=True
+        # Verify the collection is non-empty: a pod that starts before the indexer
+        # Job finishes would otherwise falsely report ready.
+        try:
+            col=state.retriever.get_client().get_collection(active.collection)
+            count=col.count()
+            checks["chroma_non_empty"]=count>0
+            if count==0:
+                log.warning("readiness: collection is empty",extra={"collection":active.collection})
+        except Exception:
+            checks["chroma_non_empty"]=False
         checks["model"]=active.embed_model==state.settings.embed_model
         if not checks["model"]:
             log.error("embedding model conflict",extra={"expected_model":state.settings.embed_model,

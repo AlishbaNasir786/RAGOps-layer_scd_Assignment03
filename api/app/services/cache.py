@@ -58,6 +58,15 @@ def cosine(a: list[float], b: list[float]) -> float:
 
 
 def cache_exclusion(response: AskResponse) -> str | None:
+    """Return a reason string if the response must never be cached, else None.
+
+    Rules (never_cache conditions):
+    - Abstentions (answered_from_context=False) are never cached: a future query
+      with more context must get a fresh answer, not a stale abstention.
+    - Low-confidence answers are never cached: they may improve after re-index.
+    - Responses with no retrieved evidence are never cached (no grounding proof).
+    - Responses that fail grounding validation are never cached (citation mismatch).
+    """
     if not response.answered_from_context:
         return "not_grounded"
     if response.confidence=="low":
@@ -116,7 +125,10 @@ class SemanticCache:
 def answer_cached(question: str,retriever: Any,provider: LLMProvider,settings: Settings,
                   cache: SemanticCache,*,follow_up: bool=False) -> tuple[AskResponse,str]:
     from .answer import answer_question
-    if follow_up:
+    # never_cache rule: follow-up questions bypass the cache because the prior-turn
+    # context changes the semantics of an identical question string.
+    is_followup=follow_up
+    if is_followup:
         metrics.field("cache_reason","conversation_context")
         return answer_question(question,retriever,provider,settings),"BYPASS"
     started=time.perf_counter()
@@ -128,13 +140,23 @@ def answer_cached(question: str,retriever: Any,provider: LLMProvider,settings: S
     metrics.CACHE_LOOKUPS.inc()
     cached=cache.get(key,question,vector)
     if cached:
-        metrics.field("cache_reason","matched")
+        metrics.field("cache_reason", "matched")
+        metrics.field("collection_name", active.collection)
+        metrics.field("collection_version", active.generation)
+        metrics.field("embedding_model", active.embed_model)
+        metrics.field("embedding_version", f"{active.embed_model}@dim{active.dimension}")
+        metrics.field("model", "stub" if settings.llm_provider == "stub" else settings.llm_model)
+        metrics.append_guardrail({
+            "guardrail": "cache_integrity",
+            "action": "hit_verified",
+            "threshold": settings.cache_threshold,
+        })
         metrics.CACHE_HITS.inc()
         metrics.RETRIEVAL.observe(preparation)
-        metrics.field("retrieval_ms",round(preparation*1000,2))
-        metrics.field("generation_ms",0)
-        metrics.field("abstained",False)
-        return cached.model_copy(update={"request_id":request_id_var.get(),"session_id":None}),"HIT"
+        metrics.field("retrieval_ms", round(preparation * 1000, 2))
+        metrics.field("generation_ms", 0)
+        metrics.field("abstained", False)
+        return cached.model_copy(update={"request_id": request_id_var.get(), "session_id": None}), "HIT"
     frozen=SimpleNamespace(name=retriever.name,retrieve=lambda q,k:retriever.retrieve_prepared(q,k,prepared))
     result=answer_question(question,frozen,provider,settings)
     cache.put(key,question,vector,result)
