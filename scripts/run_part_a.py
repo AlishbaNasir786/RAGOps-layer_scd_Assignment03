@@ -151,7 +151,7 @@ def main() -> int:
                 json.dumps(i_rollback, indent=2), encoding="utf-8"
             )
 
-            # Step 5: Delete one document cleanly & prove 0 orphans by doc_id
+            # Step 5: Change one document only (proves changed doc replaces ONLY its own chunks)
             stage = tmp / "prune_stage"
             stage.mkdir()
             for fname in ("b02_exam_recheck_policy.md", "b03_internship_policy.md"):
@@ -163,11 +163,25 @@ def main() -> int:
                               quarantine_dir=str(tmp / "prune_q"),
                               archive_dir=str(tmp / "prune_arc"))
             run_pipeline(s_prune, client=chroma)
+            col_init_name = chroma.get_collection("rahbar_prune_active").metadata["collection"]
+            counts_initial = chunk_counts_by_doc(
+                chroma.get_collection(col_init_name),
+                ["b02_exam_recheck_policy.md", "b03_internship_policy.md"],
+            )
+            orig_b02 = (stage / "b02_exam_recheck_policy.md").read_text(encoding="utf-8")
+            (stage / "b02_exam_recheck_policy.md").write_text(
+                orig_b02 + "\n\n## 3. Amended Processing Window\n\n3.1 Rechecking results issue within 7 working days.\n",
+                encoding="utf-8",
+            )
+            run_pipeline(s_prune, client=chroma)
+            i_changed = json.loads((tmp / "prune_rep" / "latest_ingestion_report.json").read_text())
             col_before_name = chroma.get_collection("rahbar_prune_active").metadata["collection"]
             counts_before = chunk_counts_by_doc(
                 chroma.get_collection(col_before_name),
                 ["b02_exam_recheck_policy.md", "b03_internship_policy.md"],
             )
+
+            # Step 6: Delete one document cleanly & prove 0 orphans by doc_id
             (stage / "b03_internship_policy.md").unlink()
             run_pipeline(s_prune, client=chroma)
             i_prune = json.loads((tmp / "prune_rep" / "latest_ingestion_report.json").read_text())
@@ -181,6 +195,8 @@ def main() -> int:
             (results_dir / "part_a_orphan_audit.json").write_text(
                 json.dumps({
                     "batch_b_ingestion": i_batch_b,
+                    "changed_doc_initial_counts": counts_initial,
+                    "changed_doc_report": i_changed,
                     "before_delete_counts": counts_before,
                     "after_delete_counts": counts_after,
                     "deleted_doc_zero_orphans": orphan_free,
@@ -196,6 +212,10 @@ def main() -> int:
             "archived": v_report["archived"],
             "unchanged_embedded_chunks": i_unchanged["embedded_chunks"],
             "unchanged_reused_chunks": i_unchanged["reused_chunks"],
+            "changed_replaced_docs": i_changed["replaced_docs"],
+            "changed_skipped_docs": i_changed["skipped_docs"],
+            "changed_embedded_chunks": i_changed["embedded_chunks"],
+            "changed_reused_chunks": i_changed["reused_chunks"],
             "rollback_v1_superseded": i_rollback["v1_superseded_in_chroma"],
             "rollback_v2_superseded": i_rollback["v2_superseded_in_chroma"],
             "deleted_doc_zero_orphans": orphan_free,

@@ -123,7 +123,12 @@ def summarize_traces(
         if rec.get("abstained") or (resp.get("answered_from_context") is False):
             abstained += 1
 
-        cs = str(rec.get("cache_status", "BYPASS")).upper()
+        if "cache_status" in rec:
+            cs = str(rec.get("cache_status", "BYPASS")).upper()
+        elif "cache_hit" in rec:
+            cs = "HIT" if rec.get("cache_hit") else "MISS"
+        else:
+            cs = "BYPASS"
         if cs == "HIT":
             hits += 1
         elif cs == "MISS":
@@ -131,7 +136,7 @@ def summarize_traces(
         else:
             bypasses += 1
 
-        lats = rec.get("latency_ms") or {}
+        lats = rec.get("latency_per_stage") or rec.get("latency_ms") or {}
         for st in stages:
             if st in lats and lats[st] is not None:
                 stage_vals[st].append(float(lats[st]))

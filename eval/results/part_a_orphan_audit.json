@@ -1,6 +1,6 @@
 {
   "batch_b_ingestion": {
-    "timestamp": "20261127T072541Z",
+    "timestamp": "20261127T170948Z",
     "mode": "incremental_update",
     "embedded_chunks": 18,
     "reused_chunks": 3,
@@ -12,32 +12,54 @@
     "new_docs": 6,
     "deleted_docs": [],
     "per_doc_chunk_counts": {
+      "b13_campus_clubs_injection": 3,
+      "b02_exam_recheck_policy": 3,
       "b05_research_ethics": 3,
       "b04_scholarship_rules": 3,
-      "b01_library_policy_v2": 3,
-      "b02_exam_recheck_policy": 3,
-      "b13_campus_clubs_injection": 3,
+      "b03_internship_policy": 3,
+      "b01_library_policy_v2": 3
+    },
+    "extract_failures": []
+  },
+  "changed_doc_initial_counts": {
+    "b02_exam_recheck_policy": 3,
+    "b03_internship_policy": 3
+  },
+  "changed_doc_report": {
+    "timestamp": "20261127T170949Z",
+    "mode": "incremental_update",
+    "embedded_chunks": 4,
+    "reused_chunks": 3,
+    "deleted_chunks": 0,
+    "orphan_chunks": 0,
+    "total_stored": 7,
+    "skipped_docs": 1,
+    "replaced_docs": 1,
+    "new_docs": 0,
+    "deleted_docs": [],
+    "per_doc_chunk_counts": {
+      "b02_exam_recheck_policy": 4,
       "b03_internship_policy": 3
     },
     "extract_failures": []
   },
   "before_delete_counts": {
-    "b02_exam_recheck_policy": 3,
+    "b02_exam_recheck_policy": 4,
     "b03_internship_policy": 3
   },
   "after_delete_counts": {
-    "b02_exam_recheck_policy": 3,
+    "b02_exam_recheck_policy": 4,
     "b03_internship_policy": 0
   },
   "deleted_doc_zero_orphans": true,
   "prune_report": {
-    "timestamp": "20261127T072556Z",
+    "timestamp": "20261127T170950Z",
     "mode": "incremental_update",
     "embedded_chunks": 0,
-    "reused_chunks": 3,
+    "reused_chunks": 4,
     "deleted_chunks": 3,
     "orphan_chunks": 0,
-    "total_stored": 3,
+    "total_stored": 4,
     "skipped_docs": 1,
     "replaced_docs": 0,
     "new_docs": 0,
@@ -45,7 +67,7 @@
       "b03_internship_policy.md"
     ],
     "per_doc_chunk_counts": {
-      "b02_exam_recheck_policy": 3
+      "b02_exam_recheck_policy": 4
     },
     "extract_failures": []
   }

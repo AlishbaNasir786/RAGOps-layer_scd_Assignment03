@@ -106,7 +106,9 @@ def build_trace_record(
         },
         "citations": [c.model_dump() for c in result.citations],
         "guardrail_actions": list(query_stats.get("guardrail_actions") or []),
-        "latency_ms": latencies,
+        "latency_per_stage": latencies,
+        "latency_ms": latencies,  # alias kept for backward compat
+        "cache_hit": cache_status == "HIT",
         "cache_status": cache_status,
         "cache_reason": str(query_stats.get("cache_reason", "unavailable")),
         "abstained": not result.answered_from_context,

@@ -56,7 +56,9 @@ def test_full_trace_written_to_file_without_reasoning(tmp_path: Path, monkeypatc
         "response",
         "citations",
         "guardrail_actions",
+        "latency_per_stage",
         "latency_ms",
+        "cache_hit",
         "cache_status",
     ):
         assert key in rec, f"Missing required D1 trace field: {key}"
@@ -64,7 +66,8 @@ def test_full_trace_written_to_file_without_reasoning(tmp_path: Path, monkeypatc
     assert rec["trace_id"] == "trace-partd-001"
     assert "reasoning" not in json.dumps(rec).lower()
     assert rec["full_prompt"] and "system" in rec["full_prompt"] and "user" in rec["full_prompt"]
-    assert set(rec["latency_ms"]) >= {"embed_ms", "retrieve_ms", "rerank_ms", "generate_ms", "guardrail_ms", "total_ms"}
+    assert set(rec["latency_per_stage"]) >= {"embed_ms", "retrieve_ms", "rerank_ms", "generate_ms", "guardrail_ms", "total_ms"}
+    assert isinstance(rec["cache_hit"], bool)
     assert "rahbar_top1_similarity" in prom_text
     assert "rahbar_stage_seconds" in prom_text
 
