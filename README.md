@@ -189,6 +189,7 @@ The shipped real native baseline is recall@3/@5 **.933333**, citation integrity 
 
 ## Assignment 03 — RAGOps Commands (Parts A–F)
 
+Assignment 03 RAGOps repository: `https://github.com/AlishbaNasir786/RAGOps-layer_scd_Assignment03` (built on Assignment 02 `Jibran3134/Rahbar`).
 Exact offline and cluster commands for each RAGOps part (see also [k8s/README.md](k8s/README.md) and [docs/RAGOPS-REPORT.md](docs/RAGOPS-REPORT.md)):
 
 | Part | Exact Command(s) | Primary Output(s) |
@@ -198,7 +199,7 @@ Exact offline and cluster commands for each RAGOps part (see also [k8s/README.md
 | **C** (Hybrid Reranker Experiment & ConfigMap Gate) | `python scripts/run_part_c.py` and `python eval/gate.py --candidate eval/results/part_c_candidate_pass.json --baseline eval/results/part_b_baseline.json` | `eval/results/part_c_*.json`, `part_c_comparison.md` |
 | **D** (Per-Query JSONL Tracing, Replay & Window Summary) | `python scripts/run_part_d.py`, `python scripts/trace_tool.py trace-d-003 --file traces/traces.jsonl`, `python scripts/trace_summary.py --window 60m --file traces/traces.jsonl` | `traces/traces.jsonl`, `eval/results/part_d_*` |
 | **E** (Query Coverage, Batch B Data Drift & Gap Closure) | `python scripts/run_part_e.py` and `python scripts/check_coverage.py --golden eval/golden.jsonl --queries eval/live_queries.jsonl` | `eval/results/part_e_*.json`, `part_e_summary.md` |
-| **F** (Kubernetes Deploy, Eval Job, Candidate Release & Rollback) | `python scripts/deploy.py apply --overlay dev --tag dev --context rahbar`, `kubectl apply -f k8s/candidate-deployment.yaml`, `kubectl apply -f k8s/eval-job.yaml`, `kubectl -n rahbar rollout undo deployment/api` | `k8s/README.md`, cluster PVCs (`eval-results`, `datalake-data`) & stdout/volume `/traces` |
+| **F** (Kubernetes Deploy, Eval Job, Candidate Release & Rollback) | `python scripts/deploy.py apply --overlay groq --tag dev --context rahbar` (or `--overlay dev`), `kubectl apply -f k8s/candidate-deployment.yaml`, `kubectl apply -f k8s/eval-job.yaml`, `kubectl -n rahbar rollout undo deployment/api` | `k8s/README.md`, cluster PVCs (`eval-results`, `datalake-data`) & stdout/volume `/traces` |
 
 
 CI runs on PRs to dev/main and pushes to dev. It gates Ruff/mypy/workflow syntax, tests with >=60% coverage, strict Kustomize/kubeconform, builds without publishing, Trivy fixable HIGH/CRITICAL scans and actual kind/Ingress fixture evaluation. Local coverage.py results are API 90.12%, indexer 90.26%; all three fixed images passed the scan gate. CD on main depends on the complete verifier, promotes the same scanned image artifacts to **docker.io/jibran3134/rahbar-{api,indexer,ui}:<40-character-Git-SHA>**, then pulls those exact published images into an ephemeral cluster for rollout/Ingress/eval checks. It never deploys :latest.

@@ -1,10 +1,10 @@
 # Assignment 03 — RAGOps Technical Report (`Rahbar`)
 
-**Repository:** `https://github.com/Jibran3134/Rahbar`  
+**Repository:** `https://github.com/AlishbaNasir786/RAGOps-layer_scd_Assignment03` *(built on Assignment 02 `https://github.com/Jibran3134/Rahbar`)*  
 **Team:** Muhammad Jibran (`i243134`) & Alishba Nasir (`i243176`)  
 **Reference:** Xu et al., *RAGOps: Operating and Managing Retrieval-Augmented Generation Pipelines* (preprint, 2026)
 
-> Note on local execution scope: All pipeline stages (Parts A–E, offline unit/integration suites, manifest checks) ran and produced the committed files in `eval/results/` and `traces/`. On this Windows workstation, `kubectl`, `docker`, `minikube`, and `kind` are not installed on `PATH`, so live Minikube/kind Job screenshots for Part F must be captured in a Kubernetes-enabled environment before final PDF export.
+All pipeline stages (Parts A–E, offline unit/integration suites, manifest checks) and live Kubernetes verification (Part F on Minikube `rahbar` profile using the `groq` overlay) have been executed and captured in `eval/results/`, `traces/`, and the PDF report appendix (`docs/RAGOPS_Assignment03_Report.pdf`).
 
 ---
 
@@ -75,9 +75,14 @@
 | **E3 (Drift)** | `run_suite` Pre-Batch-B vs Post-Batch-B | 32-q `recall@5`: `0.3462 -> 1.0000` (`+0.6538`); Batch-A subset held `1.0000`; `p95`: `4.80 -> 6.42 ms` | Measured ✅ |
 | **E4 (After)** | Coverage vs 42 golden (`+10` reviewed `g33..g42`) | `38 / 42 = 90.48%` (`>= 85%`) | Exit `0` ✅ |
 
-### Part F — Kubernetes Manifests & Controlled Rollout (`k8s/`)
-- **Base & Candidate Manifests:** `k8s/base/api.yaml` mounts `/traces` (`emptyDir: 1Gi`), `k8s/base/configmap.yaml` sets `RERANKER: bm25_hybrid` & `TRACES_DIR: /traces`, `k8s/base/gate-configmap.yaml` holds `rahbar-gate-config`, `k8s/base/eval-results-pvc.yaml` persists Job reports, `k8s/eval-job.yaml` runs `rahbar-eval`, and `k8s/candidate-deployment.yaml` runs `api-candidate` with `maxUnavailable: 0`.
-- **Manifest Invariant Verification:** `scripts/tests/test_k8s_manifests.py` passes all 3 validation tests across every YAML under `k8s/` (`runAsNonRoot`, `readOnlyRootFilesystem`, `allowPrivilegeEscalation: false`, `capabilities.drop: [ALL]`, `automountServiceAccountToken: false`, `deploy.py` NetworkPolicy indices). Actual Minikube/kind execution screenshots remain to be captured on a host with Docker/kubectl installed.
+### Part F — Kubernetes Deployment, Jobs, Gate & Rollback (`k8s/`, Minikube `groq` overlay)
+- **Base, Candidate & Groq Overlay Manifests:** `k8s/base/api.yaml` mounts `/traces` (`emptyDir: 1Gi`), `k8s/base/configmap.yaml` sets `RERANKER: bm25_hybrid` & `TRACES_DIR: /traces`, `k8s/base/gate-configmap.yaml` holds `rahbar-gate-config`, `k8s/base/eval-results-pvc.yaml` persists Job reports, `k8s/eval-job.yaml` runs `rahbar-eval`, `k8s/candidate-deployment.yaml` runs `api-candidate` with `maxUnavailable: 0`, and `k8s/overlays/groq/` provides in-cluster `/api/embed` (`deployment/embedding`) + Groq hosted LLM (`MAX_P95_LATENCY_MS=5000.0`).
+- **Manifest Invariant Verification:** `scripts/tests/test_k8s_manifests.py` passes all 3 validation tests across every YAML under `k8s/` (`runAsNonRoot`, `readOnlyRootFilesystem`, `allowPrivilegeEscalation: false`, `capabilities.drop: [ALL]`, `automountServiceAccountToken: false`, `deploy.py` NetworkPolicy indices).
+- **Live Minikube Verification (`namespace: rahbar`):**
+  - **F1 / F2a Inventory & Indexer:** `job/indexer` completed in 11s (`12` chunks embedded, `0` errors); `kubectl get all,pvc,configmap,cronjob,job` confirmed healthy `api` (`6/6`), `api-candidate` (`1/1`), `chroma-0` (`1/1`), `embedding` (`1/1`), `redis` (`1/1`), `ui` (`1/1`), `cronjob/reindex`, and all 5 PVCs `Bound`.
+  - **F2b / F2c ConfigMap Release Gate:** Against `http://api:8000` (`MAX_P95_LATENCY_MS=5000.0`), `job/rahbar-eval` exited `0` (`RELEASE`, `recall@5=1.0`, `faithfulness=1.0`, `abstention=1.0`, `citation=1.0`, `p95=2629.3 ms`). Patching `rahbar-gate-config` to `MAX_P95_LATENCY_MS=1.0` flipped `rahbar-eval` to `REJECT` (`Failed`, `3038.6 ms > 1.0`) without rebuilding images.
+  - **F3 Candidate Release & Rollback:** `job/indexer-candidate` populated `rahbar_candidate`; setting `RELEVANCE_FLOOR=0.99` on `api-candidate` failed the gate (`REJECT`, `recall@5=0.0`), leaving live `deployment/api` untouched; restoring `bm25_hybrid` passed (`RELEASE`, `p95=2031.6 ms`). Simulating a bad release on `deployment/api` (`CHROMA_COLLECTION=bad_collection_tag`) stalled `/readyz` under `maxUnavailable: 0`, was reversed with `kubectl rollout undo deployment/api`, and post-undo `query_trace` confirmed `collection_name=rahbar_fixtures__g_bb1a3feb13f44387b6e8516d0946ea06` and `embedding_version=nomic-embed-text@dim768`.
+  - **F4 / F5 Observability & Top Pods:** `/metrics` exposed `rahbar_*` telemetry over `kubectl port-forward svc/api 18000:8000`, and live `kubectl -n rahbar top pods` measured `api` (`47m-171m` CPU / `79Mi-482Mi`), `api-candidate` (`177m` / `91Mi`), `chroma-0` (`30m` / `766Mi`), `embedding` (`3m` / `14Mi`), `redis` (`26m` / `3Mi`), and `ui` (`1m` / `2Mi`), justifying the configured memory requests/limits (`api` `256Mi/512Mi`, `chroma` `768Mi/1536Mi`).
 
 ---
 
@@ -122,4 +127,4 @@ Closing the **live-production feedback loop (§4.2.7 + §5.1 Canary Evaluation)*
 | **Muhammad Jibran (`i243134`)** | RAG application architecture, chunking/embedding/grounding/semantic cache (`api/`, `indexer/`), Part A–E evaluation & tracing logic (`verify.py`, `incremental.py`, `rerank.py`, `ragops_eval.py`, `gate.py`, `tracing.py`, `trace_tool.py`, `trace_summary.py`, `check_coverage.py`), unit/integration tests |
 | **Alishba Nasir (`i243176`)** *(platform scope authored via AI assistance at Jibran's direction)* | Kubernetes manifests & security policies (`k8s/`), `eval-job.yaml`, `candidate-deployment.yaml`, `gate-configmap.yaml`, CI/CD pipelines (`.github/workflows/`), `scripts/deploy.py` & `dev.ps1`, documentation & ADRs |
 
-**AI Statement:** Coding agents (Codex and Antigravity/Gemini) assisted with implementing the verification/incremental indexing pipeline, evaluation harnesses, per-query JSONL tracing, Kubernetes manifests, unit tests, and ADRs/documentation under Jibran's direction. All evaluation metrics, trace logs, and test counts reported here were produced by executing the repository scripts and test suites directly; live Kubernetes cluster screenshots remain pending execution in a local Minikube/Docker environment.
+**AI Statement:** Coding agents (Codex and Antigravity/Gemini) assisted with implementing the verification/incremental indexing pipeline, evaluation harnesses, per-query JSONL tracing, Kubernetes manifests/Groq overlay, unit tests, and ADRs/documentation under team supervision. All evaluation metrics, trace logs, test counts, and Kubernetes cluster measurements reported here were produced directly by executing the repository scripts, test suites, and live Minikube deployments.

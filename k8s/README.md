@@ -8,6 +8,7 @@ This directory contains all Kubernetes manifests for Assignments 02 & 03 under n
 |---|---|---|
 | `base/` | Core Kustomize manifests: Namespace, ServiceAccounts, ConfigMaps (`rahbar-config`, `rahbar-gate-config`, `rahbar-eval-runner`), PVCs (`corpus-data`, `datalake-data`, `eval-results`), Deployments (`api`, `ui`, `redis`), StatefulSet (`chroma`), Jobs/CronJobs (`indexer`, `reindex`), HPA, Ingress, NetworkPolicies | F1–F5 |
 | `overlays/dev/` | Development Minikube profile overlay | F1 |
+| `overlays/groq/` | Groq hosted LLM + in-cluster Python `/api/embed` overlay (no host Ollama; `fixture-corpus`, `MAX_P95_LATENCY_MS=5000.0`) | F1 |
 | `overlays/prod/` | SHA-tagged registry release overlay | F1 |
 | `overlays/ci/` | Fixture CI overlay with suspended CronJob & stub generation | F1 |
 | `eval-job.yaml` | Standalone evaluation + ConfigMap-gated release gate Job (`rahbar-eval`) | F2 |
@@ -30,7 +31,10 @@ This directory contains all Kubernetes manifests for Assignments 02 & 03 under n
    ```
 3. Render and apply in dependency order (`Namespace` -> PVCs/ConfigMaps/StatefulSet/Deployments -> wait state -> `indexer` Job -> wait API/UI):
    ```powershell
+   # Standard local Ollama overlay:
    python scripts/deploy.py apply --overlay dev --tag dev --context rahbar
+   # Zero-Ollama Groq overlay (uses in-cluster Python /api/embed + Groq LLM + fixture-corpus):
+   python scripts/deploy.py apply --overlay groq --tag dev --context rahbar
    ```
    Or using raw `kubectl`:
    ```bash
@@ -54,9 +58,11 @@ kubectl -n rahbar get all,pvc,configmap,cronjob,job
    ```bash
    kubectl -n rahbar logs job/indexer -c indexer
    ```
-2. Trigger scheduled/manual reindex:
+2. Trigger scheduled/manual reindex (or ingest an unseen batch in the `groq` overlay during demo):
    ```bash
    kubectl -n rahbar create job --from=cronjob/reindex manual-reindex-$(date +%s)
+   # On the groq overlay (fixture-corpus ConfigMap), swap/create a ConfigMap with the unseen docs
+   # and run a one-off Job mounting that ConfigMap at /corpus (`python -m pipeline.run --merge`).
    ```
 3. Run the evaluation + release gate Job (`eval-results` PVC persists `/results/eval-result.json` and `/results/gate-result.json`):
    ```bash
@@ -99,13 +105,13 @@ kubectl -n rahbar get all,pvc,configmap,cronjob,job
    kubectl -n rahbar rollout restart deployment/api
    kubectl -n rahbar rollout status deployment/api --timeout=600s
    ```
-4. Simulate bad release & undo rollback (`kubectl rollout undo`), then verify a new query trace reports the previous `collection_version` and `embedding_model`:
+4. Simulate bad release & undo rollback (`kubectl rollout undo`), then query `/api/ask` and inspect `query_trace` to verify the previous `collection_version` and `embedding_version`:
    ```bash
    kubectl -n rahbar set env deployment/api CHROMA_COLLECTION=bad_collection_tag
-   kubectl -n rahbar rollout status deployment/api --timeout=120s
+   kubectl -n rahbar rollout status deployment/api --timeout=30s
    kubectl -n rahbar rollout undo deployment/api
    kubectl -n rahbar rollout status deployment/api --timeout=300s
-   kubectl -n rahbar logs -l app.kubernetes.io/name=api --tail=20 | grep query_trace
+   kubectl -n rahbar logs -l app.kubernetes.io/name=api --max-log-requests=20 --tail=100 | grep query_trace | tail -n 1
    ```
 
 ---
