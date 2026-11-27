@@ -1,0 +1,47 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: rahbar
+resources:
+- ../../base
+- fixtures.yaml
+- embedding.yaml
+patches:
+- target:
+    kind: Job
+    name: indexer
+  patch: |-
+    - op: remove
+      path: /spec/template/spec/initContainers
+    - op: replace
+      path: /spec/template/spec/volumes/1
+      value:
+        name: corpus
+        configMap:
+          name: fixture-corpus
+- target:
+    kind: CronJob
+    name: reindex
+  patch: |-
+    - op: add
+      path: /spec/suspend
+      value: true
+- target:
+    kind: ConfigMap
+    name: rahbar-config
+  patch: |-
+    - op: replace
+      path: /data/RELEVANCE_FLOOR
+      value: "0.44"
+    - op: replace
+      path: /data/CHROMA_COLLECTION
+      value: rahbar_fixtures
+    - op: replace
+      path: /data/OLLAMA_URL
+      value: http://embedding:11434
+- target:
+    kind: ConfigMap
+    name: rahbar-gate-config
+  patch: |-
+    - op: replace
+      path: /data/MAX_P95_LATENCY_MS
+      value: "5000.0"

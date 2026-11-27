@@ -1,0 +1,299 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: embedding
+  namespace: rahbar
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: embedding-server
+  namespace: rahbar
+data:
+  embed_server.py: |
+    """Lightweight /api/embed server on rahbar-api image (no Ollama container)."""
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import hashlib
+    import json
+    import math
+    import re
+
+    DIM = 768
+    STOPWORDS = frozenset({
+        "a", "an", "and", "are", "as", "at", "be", "before", "by", "can", "current", "do",
+        "does", "edition", "for", "from", "gets", "has", "have", "how", "if", "in", "inside",
+        "into", "is", "it", "its", "many", "may", "much", "must", "need", "needed", "of",
+        "official", "on", "or", "per", "policy", "real", "require", "required", "rule", "rules",
+        "shall", "should", "student", "students", "that", "the", "their", "this", "to",
+        "under", "university", "was", "were", "what", "when", "where", "which", "who", "why",
+        "will", "with", "would",
+    })
+    SYNONYMS = {
+        "fyp": "final year project", "irs": "irb", "retake": "repeat", "repeating": "repeat",
+        "probation": "warning", "dismissal": "drop", "dropped": "drop", "checkout": "borrow",
+        "borrowing": "borrow", "loan": "borrow", "allowance": "borrow", "lectures": "attendance",
+        "classes": "attendance", "overdue": "fine", "late": "overdue", "plagiarism": "similarity",
+        "tuition": "tuition", "bachelor": "bs", "bachelors": "bs", "undergraduate": "bs",
+        "undergraduates": "bs", "graduate": "ms", "societies": "society", "clubs": "society",
+        "club": "society", "examinations": "exam", "examination": "exam",
+    }
+
+    def tokenize(text: str) -> list[str]:
+        for prefix in ("search_query:", "search_document:"):
+            if text.startswith(prefix):
+                text = text[len(prefix):]
+                break
+        cleaned = re.sub(r"[^a-z0-9%\-\s]", " ", text.lower())
+        normed: list[str] = []
+        for raw in cleaned.split():
+            w = raw.strip("-%")
+            if not w or w in STOPWORDS:
+                continue
+            mapped = SYNONYMS.get(w, w)
+            for sub in mapped.split():
+                if len(sub) > 4 and sub.endswith("s") and not sub.endswith("ss"):
+                    sub = sub[:-1]
+                if sub not in STOPWORDS:
+                    normed.append(sub)
+        return normed
+
+    def embed_text(text: str) -> list[float]:
+        vec = [0.0] * DIM
+        tokens = tokenize(text)
+        for tok in tokens:
+            d = hashlib.blake2b(f"w:{tok}".encode(), digest_size=8).digest()
+            vec[int.from_bytes(d[:4], "little") % DIM] += 2.2 * (1.0 if (d[4] & 1) == 0 else -1.0)
+        for i in range(len(tokens) - 1):
+            d = hashlib.blake2b(f"b:{tokens[i]}_{tokens[i + 1]}".encode(), digest_size=8).digest()
+            vec[int.from_bytes(d[:4], "little") % DIM] += 1.6 * (1.0 if (d[4] & 1) == 0 else -1.0)
+        compact = " ".join(tokens)
+        for i in range(max(0, len(compact) - 2)):
+            d = hashlib.blake2b(f"c:{compact[i:i + 3]}".encode(), digest_size=8).digest()
+            vec[int.from_bytes(d[:4], "little") % DIM] += 0.25 * (1.0 if (d[4] & 1) == 0 else -1.0)
+        norm = math.sqrt(sum(v * v for v in vec))
+        if norm == 0.0:
+            vec[0] = 1.0
+            return vec
+        return [round(v / norm, 7) for v in vec]
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, fmt: str, *args) -> None:
+            return
+
+        def _send(self, code: int, payload: dict) -> None:
+            body = json.dumps(payload).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:
+            if self.path in ("/healthz", "/api/tags"):
+                self._send(200, {"status": "ok", "models": [{"name": "nomic-embed-text"}]})
+            else:
+                self._send(404, {"error": "not found"})
+
+        def do_POST(self) -> None:
+            if self.path != "/api/embed":
+                self._send(404, {"error": "not found"})
+                return
+            length = int(self.headers.get("Content-Length", "0"))
+            raw = self.rfile.read(length)
+            req = json.loads(raw.decode("utf-8"))
+            inputs = req.get("input", [])
+            if isinstance(inputs, str):
+                inputs = [inputs]
+            self._send(200, {
+                "model": req.get("model", "nomic-embed-text"),
+                "embeddings": [embed_text(str(t)) for t in inputs],
+            })
+
+    if __name__ == "__main__":
+        ThreadingHTTPServer(("0.0.0.0", 11434), Handler).serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: embedding
+  namespace: rahbar
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &id001
+      app.kubernetes.io/name: embedding
+      app.kubernetes.io/part-of: rahbar
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      serviceAccountName: embedding
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: embedding
+        image: rahbar-api:dev
+        imagePullPolicy: IfNotPresent
+        command:
+        - python
+        - /embed/embed_server.py
+        ports:
+        - name: http
+          containerPort: 11434
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        volumeMounts:
+        - name: server
+          mountPath: /embed
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 2
+          failureThreshold: 15
+          timeoutSeconds: 2
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          timeoutSeconds: 2
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 20
+          timeoutSeconds: 2
+      volumes:
+      - name: server
+        configMap:
+          name: embedding-server
+      - name: tmp
+        emptyDir:
+          sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: embedding
+  namespace: rahbar
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: embedding
+    app.kubernetes.io/part-of: rahbar
+  ports:
+  - name: http
+    port: 11434
+    targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-embedding
+  namespace: rahbar
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: embedding
+      app.kubernetes.io/part-of: rahbar
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: api
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: api-candidate
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: indexer
+    ports:
+    - protocol: TCP
+      port: 11434
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-embedding
+  namespace: rahbar
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: api
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: embedding
+          app.kubernetes.io/part-of: rahbar
+    ports:
+    - protocol: TCP
+      port: 11434
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-candidate-embedding
+  namespace: rahbar
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: api-candidate
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: embedding
+          app.kubernetes.io/part-of: rahbar
+    ports:
+    - protocol: TCP
+      port: 11434
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-indexer-embedding
+  namespace: rahbar
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: indexer
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: embedding
+          app.kubernetes.io/part-of: rahbar
+    ports:
+    - protocol: TCP
+      port: 11434

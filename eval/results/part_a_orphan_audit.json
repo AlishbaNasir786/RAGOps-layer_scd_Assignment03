@@ -1,6 +1,6 @@
 {
   "batch_b_ingestion": {
-    "timestamp": "20261125T121024Z",
+    "timestamp": "20261127T072541Z",
     "mode": "incremental_update",
     "embedded_chunks": 18,
     "reused_chunks": 3,
@@ -14,10 +14,10 @@
     "per_doc_chunk_counts": {
       "b05_research_ethics": 3,
       "b04_scholarship_rules": 3,
-      "b13_campus_clubs_injection": 3,
+      "b01_library_policy_v2": 3,
       "b02_exam_recheck_policy": 3,
-      "b03_internship_policy": 3,
-      "b01_library_policy_v2": 3
+      "b13_campus_clubs_injection": 3,
+      "b03_internship_policy": 3
     },
     "extract_failures": []
   },
@@ -31,7 +31,7 @@
   },
   "deleted_doc_zero_orphans": true,
   "prune_report": {
-    "timestamp": "20261125T121027Z",
+    "timestamp": "20261127T072556Z",
     "mode": "incremental_update",
     "embedded_chunks": 0,
     "reused_chunks": 3,

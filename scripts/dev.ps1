@@ -4,7 +4,7 @@ param(
     [ValidateSet('setup','tools','test','lint','manifests','cluster','images','apply','index','eval','check','e2e','dev')]
     [string]$Task = 'test',
     [string]$Tag,
-    [ValidateSet('dev','prod','ci')][string]$Overlay = 'dev',
+    [ValidateSet('dev','prod','ci','groq')][string]$Overlay = 'dev',
     [string]$Context = 'rahbar',
     [string]$Api = 'http://127.0.0.1:8085',
     [string]$Registry = '',
@@ -16,7 +16,10 @@ $RepoRoot = Split-Path $PSScriptRoot -Parent
 $Python = Join-Path $RepoRoot '.venv/Scripts/python.exe'
 $OriginalContext = $null
 if ($Task -in @('cluster','images') -and (Get-Command kubectl -ErrorAction SilentlyContinue)) {
+    $savedPref = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     $OriginalContext = (& kubectl config current-context 2>$null)
+    $ErrorActionPreference = $savedPref
+    if ($LASTEXITCODE -ne 0) { $OriginalContext = $null }
 }
 function Invoke-Native([string]$Exe, [string[]]$Arguments) {
     & $Exe @Arguments
@@ -80,7 +83,7 @@ try {
         }
         'apply' {
             $deployArguments = @('scripts/deploy.py','apply','--overlay',$Overlay,'--tag',$Tag,"--registry=$Registry",'--context',$Context)
-            if ($Overlay -ne 'ci') { $deployArguments += @('--ollama-url',$OllamaUrl,'--host-cidr',$HostCidr) }
+            if ($Overlay -notin @('ci','groq')) { $deployArguments += @('--ollama-url',$OllamaUrl,'--host-cidr',$HostCidr) }
             Invoke-Native $Python $deployArguments
         }
         'index' {

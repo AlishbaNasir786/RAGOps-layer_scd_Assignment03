@@ -200,6 +200,14 @@ def main() -> int:
             "rollback_v2_superseded": i_rollback["v2_superseded_in_chroma"],
             "deleted_doc_zero_orphans": orphan_free,
         }, indent=2))
+        print("\nBATCH B PER-DOCUMENT VERIFICATION:")
+        for item in v_report["results"]:
+            status = "PASS" if item["passed"] else "QUARANTINE"
+            reasons = [
+                f"{label}={'ok' if item[key]['passed'] else 'FAIL:' + item[key]['reason']}"
+                for label, key in (("Q", "quality"), ("C", "completeness"), ("R", "recency"), ("U", "uniqueness"))
+            ]
+            print(f"  {item['source']:32s} [{status:10s}] | " + " | ".join(reasons))
     return 0
 
 

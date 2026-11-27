@@ -82,7 +82,7 @@ def apply(documents, context):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["render", "apply"])
-    parser.add_argument("--overlay", choices=["dev", "ci", "prod"], default="dev")
+    parser.add_argument("--overlay", choices=["dev", "ci", "prod", "groq"], default="dev")
     parser.add_argument("--tag", required=True)
     parser.add_argument("--registry", default="")
     parser.add_argument("--context", default="rahbar")
