@@ -1,5 +1,5 @@
 {
-  "timestamp": "20261127T050107Z",
+  "timestamp": "20261128T154449Z",
   "seed": 42,
   "config": {
     "mode": "offline",
@@ -27,7 +27,7 @@
     "mean_paraphrase_cosine": 0.196711,
     "mean_unrelated_cosine": 0.021197,
     "separation_gap": 0.175514,
-    "embedding_time_per_chunk_ms": 0.1666,
+    "embedding_time_per_chunk_ms": 0.1988,
     "determinism_max_abs_diff": 0.0,
     "determinism_cosine_diff": 0.0
   },
@@ -55,8 +55,8 @@
     "faithfulness": 1.0,
     "abstention_correctness": 1.0,
     "citation_validity": 1.0,
-    "latency_p50_ms": 5.787,
-    "latency_p95_ms": 10.348,
+    "latency_p50_ms": 6.245,
+    "latency_p95_ms": 11.488,
     "judge_vs_human": {
       "labeled_examples": 10,
       "agreements": 9,
@@ -146,8 +146,8 @@
       "faithfulness": 1.0,
       "abstention_correctness": 1.0,
       "citation_validity": 1.0,
-      "latency_p50_ms": 5.787,
-      "latency_p95_ms": 10.348
+      "latency_p50_ms": 6.245,
+      "latency_p95_ms": 11.488
     },
     "run2": {
       "recall@3": 0.980769,
@@ -157,8 +157,8 @@
       "faithfulness": 1.0,
       "abstention_correctness": 1.0,
       "citation_validity": 1.0,
-      "latency_p50_ms": 5.603,
-      "latency_p95_ms": 10.491
+      "latency_p50_ms": 6.198,
+      "latency_p95_ms": 15.778
     },
     "deltas": {
       "recall@3": 0.0,
@@ -168,7 +168,7 @@
       "faithfulness": 0.0,
       "abstention_correctness": 0.0,
       "citation_validity": 0.0,
-      "latency_p95_ms": 0.143
+      "latency_p95_ms": 4.29
     },
     "explanation": "Deterministic quality/retrieval/generation scores match identically (0.0 delta) across seeded runs; minor millisecond variation in wall-clock p95 latency reflects OS CPU/timer scheduling."
   },
@@ -179,7 +179,7 @@
   "faithfulness": 1.0,
   "abstention_correctness": 1.0,
   "citation_validity": 1.0,
-  "p95_latency_ms": 10.348,
+  "p95_latency_ms": 11.488,
   "rows": [
     {
       "id": "g01",
@@ -193,7 +193,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 9.721,
+      "latency_ms": 8.463,
       "answered_from_context": true,
       "top1_score": 1.0
     },
@@ -209,7 +209,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 5.894,
+      "latency_ms": 7.14,
       "answered_from_context": true,
       "top1_score": 0.932222
     },
@@ -225,7 +225,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 1.348,
+      "latency_ms": 2.007,
       "answered_from_context": true,
       "top1_score": 0.907355
     },
@@ -241,7 +241,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 1.176,
+      "latency_ms": 1.913,
       "answered_from_context": true,
       "top1_score": 0.852513
     },
@@ -257,7 +257,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 4.271,
+      "latency_ms": 5.775,
       "answered_from_context": true,
       "top1_score": 0.899235
     },
@@ -273,7 +273,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 4.586,
+      "latency_ms": 6.598,
       "answered_from_context": true,
       "top1_score": 0.891629
     },
@@ -289,7 +289,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 6.585,
+      "latency_ms": 8.133,
       "answered_from_context": true,
       "top1_score": 0.952473
     },
@@ -305,7 +305,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 5.299,
+      "latency_ms": 9.815,
       "answered_from_context": true,
       "top1_score": 0.944674
     },
@@ -321,7 +321,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 1.819,
+      "latency_ms": 3.147,
       "answered_from_context": true,
       "top1_score": 0.86202
     },
@@ -337,7 +337,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 7.718,
+      "latency_ms": 6.363,
       "answered_from_context": true,
       "top1_score": 0.956716
     },
@@ -353,7 +353,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 8.064,
+      "latency_ms": 6.242,
       "answered_from_context": true,
       "top1_score": 0.954181
     },
@@ -369,7 +369,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 9.39,
+      "latency_ms": 6.249,
       "answered_from_context": true,
       "top1_score": 0.864263
     },
@@ -385,7 +385,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 7.286,
+      "latency_ms": 6.085,
       "answered_from_context": true,
       "top1_score": 0.95571
     },
@@ -401,7 +401,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 5.953,
+      "latency_ms": 10.491,
       "answered_from_context": true,
       "top1_score": 0.851034
     },
@@ -417,7 +417,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 5.68,
+      "latency_ms": 6.101,
       "answered_from_context": true,
       "top1_score": 0.92695
     },
@@ -433,7 +433,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 5.658,
+      "latency_ms": 5.322,
       "answered_from_context": true,
       "top1_score": 0.920164
     },
@@ -449,7 +449,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 4.666,
+      "latency_ms": 5.407,
       "answered_from_context": true,
       "top1_score": 0.969769
     },
@@ -465,7 +465,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 4.818,
+      "latency_ms": 7.034,
       "answered_from_context": true,
       "top1_score": 0.894806
     },
@@ -481,7 +481,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 4.663,
+      "latency_ms": 5.06,
       "answered_from_context": true,
       "top1_score": 1.0
     },
@@ -497,7 +497,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 6.244,
+      "latency_ms": 6.277,
       "answered_from_context": true,
       "top1_score": 0.952283
     },
@@ -513,7 +513,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 7.309,
+      "latency_ms": 13.607,
       "answered_from_context": true,
       "top1_score": 0.969011
     },
@@ -529,7 +529,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 8.409,
+      "latency_ms": 7.229,
       "answered_from_context": true,
       "top1_score": 0.992101
     },
@@ -545,7 +545,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 12.069,
+      "latency_ms": 7.118,
       "answered_from_context": true,
       "top1_score": 0.818044
     },
@@ -561,7 +561,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 11.067,
+      "latency_ms": 11.533,
       "answered_from_context": true,
       "top1_score": 1.0
     },
@@ -577,7 +577,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 7.283,
+      "latency_ms": 14.008,
       "answered_from_context": true,
       "top1_score": 0.904568
     },
@@ -593,7 +593,7 @@
       "citation_validity": 1.0,
       "abstention_correct": null,
       "faithfulness": 1.0,
-      "latency_ms": 8.658,
+      "latency_ms": 10.633,
       "answered_from_context": true,
       "top1_score": 0.973888
     },
@@ -609,7 +609,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 10.381,
+      "latency_ms": 6.022,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -625,7 +625,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 4.723,
+      "latency_ms": 5.776,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -641,7 +641,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 7.219,
+      "latency_ms": 6.506,
       "answered_from_context": false,
       "top1_score": 0.800039
     },
@@ -657,7 +657,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 6.355,
+      "latency_ms": 4.664,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -673,7 +673,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 7.096,
+      "latency_ms": 7.739,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -689,7 +689,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 6.667,
+      "latency_ms": 8.442,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -705,7 +705,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 6.054,
+      "latency_ms": 6.666,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -721,7 +721,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 5.354,
+      "latency_ms": 6.37,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -737,7 +737,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 4.188,
+      "latency_ms": 5.568,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -753,7 +753,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 4.584,
+      "latency_ms": 5.765,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -769,7 +769,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 3.744,
+      "latency_ms": 4.993,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -785,7 +785,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 3.533,
+      "latency_ms": 4.227,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -801,7 +801,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 3.723,
+      "latency_ms": 5.338,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -817,7 +817,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 3.249,
+      "latency_ms": 5.242,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -833,7 +833,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 4.627,
+      "latency_ms": 4.263,
       "answered_from_context": false,
       "top1_score": 0.0
     },
@@ -849,7 +849,7 @@
       "citation_validity": null,
       "abstention_correct": true,
       "faithfulness": 1.0,
-      "latency_ms": 4.127,
+      "latency_ms": 4.345,
       "answered_from_context": false,
       "top1_score": 0.0
     }

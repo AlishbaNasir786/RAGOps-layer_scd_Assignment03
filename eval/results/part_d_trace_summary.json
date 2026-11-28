@@ -29,11 +29,11 @@
   },
   "p95_stage_latencies_ms": {
     "embed_ms": 0.35,
-    "retrieve_ms": 6.188,
-    "rerank_ms": 0.558,
-    "generate_ms": 2.286,
-    "guardrail_ms": 1.604,
-    "total_ms": 9.385
+    "retrieve_ms": 6.854,
+    "rerank_ms": 0.462,
+    "generate_ms": 1.672,
+    "guardrail_ms": 1.213,
+    "total_ms": 9.632
   },
   "injection_attempts_flagged": {
     "flagged_queries": 2,

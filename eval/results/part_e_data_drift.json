@@ -8,8 +8,8 @@
     "faithfulness": 1.0,
     "abstention_correctness": 1.0,
     "citation_validity": 1.0,
-    "latency_p50_ms": 2.688,
-    "latency_p95_ms": 4.795
+    "latency_p50_ms": 3.748,
+    "latency_p95_ms": 5.166
   },
   "post_batch_b": {
     "l1_separation_gap": 0.175514,
@@ -20,8 +20,8 @@
     "faithfulness": 1.0,
     "abstention_correctness": 1.0,
     "citation_validity": 1.0,
-    "latency_p50_ms": 4.859,
-    "latency_p95_ms": 6.42
+    "latency_p50_ms": 6.741,
+    "latency_p95_ms": 14.579
   },
   "delta": {
     "l1_separation_gap": 0.0,
@@ -32,8 +32,8 @@
     "faithfulness": 0.0,
     "abstention_correctness": 0.0,
     "citation_validity": 0.0,
-    "latency_p50_ms": 2.171,
-    "latency_p95_ms": 1.625
+    "latency_p50_ms": 2.993,
+    "latency_p95_ms": 9.413
   },
   "batch_a_only_subset": {
     "question_ids": [

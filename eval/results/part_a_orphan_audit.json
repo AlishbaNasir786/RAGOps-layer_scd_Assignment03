@@ -1,6 +1,6 @@
 {
   "batch_b_ingestion": {
-    "timestamp": "20261127T170948Z",
+    "timestamp": "20261128T181639Z",
     "mode": "incremental_update",
     "embedded_chunks": 18,
     "reused_chunks": 3,
@@ -12,12 +12,12 @@
     "new_docs": 6,
     "deleted_docs": [],
     "per_doc_chunk_counts": {
-      "b13_campus_clubs_injection": 3,
       "b02_exam_recheck_policy": 3,
-      "b05_research_ethics": 3,
       "b04_scholarship_rules": 3,
+      "b01_library_policy_v2": 3,
+      "b13_campus_clubs_injection": 3,
       "b03_internship_policy": 3,
-      "b01_library_policy_v2": 3
+      "b05_research_ethics": 3
     },
     "extract_failures": []
   },
@@ -26,7 +26,7 @@
     "b03_internship_policy": 3
   },
   "changed_doc_report": {
-    "timestamp": "20261127T170949Z",
+    "timestamp": "20261128T181654Z",
     "mode": "incremental_update",
     "embedded_chunks": 4,
     "reused_chunks": 3,
@@ -53,7 +53,7 @@
   },
   "deleted_doc_zero_orphans": true,
   "prune_report": {
-    "timestamp": "20261127T170950Z",
+    "timestamp": "20261128T181659Z",
     "mode": "incremental_update",
     "embedded_chunks": 0,
     "reused_chunks": 4,

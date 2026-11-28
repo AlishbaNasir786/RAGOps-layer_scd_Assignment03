@@ -45,8 +45,8 @@
     "faithfulness": 1.0,
     "abstention_correctness": 1.0,
     "citation_validity": 1.0,
-    "latency_p50_ms": 5.424,
-    "latency_p95_ms": 7.521
+    "latency_p50_ms": 6.975,
+    "latency_p95_ms": 13.149
   },
   "failing_candidate": {
     "config": {
@@ -69,8 +69,8 @@
     "faithfulness": 1.0,
     "abstention_correctness": 1.0,
     "citation_validity": 1.0,
-    "latency_p50_ms": 6.901,
-    "latency_p95_ms": 8.623
+    "latency_p50_ms": 5.855,
+    "latency_p95_ms": 9.711
   },
   "gates": {
     "passing_candidate_exit": 0,

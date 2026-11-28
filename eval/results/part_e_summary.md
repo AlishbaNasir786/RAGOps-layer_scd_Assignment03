@@ -22,6 +22,6 @@
 | faithfulness | 1.0000 | 1.0000 | +0.0000 |
 | abstention_correctness | 1.0000 | 1.0000 | +0.0000 |
 | citation_validity | 1.0000 | 1.0000 | +0.0000 |
-| latency_p95_ms | 4.7950 | 6.4200 | +1.6250 |
+| latency_p95_ms | 5.1660 | 14.5790 | +9.4130 |
 
 **Drift Analysis:** Ingesting Corpus Batch B added 6 verified policy documents (while Part A quarantined 7 defective files and archived 2 superseded library editions). Across the 32-question golden suite, overall recall@5 rose from 0.3462 to 1.0000 (+0.6538) as the 18 Batch B golden questions gained grounded source coverage; on the pre-existing Batch A subset alone, recall@5 held steady at 1.0000 because new Batch B chunks slightly expanded the retrieval candidate pool without breaking abstention or citation validity (1.0000).
